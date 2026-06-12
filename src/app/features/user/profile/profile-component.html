@@ -1,0 +1,226 @@
+<div class="profile-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <i class="pi pi-user profile-icon"></i>
+        My Profile
+      </h1>
+      <p>Manage your account settings and preferences</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-outline" (click)="logout()">
+        <i class="pi pi-sign-out"></i>
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile Layout -->
+  <div class="profile-layout">
+    <!-- Profile Sidebar -->
+    <div class="profile-sidebar">
+      <nav class="profile-nav">
+        <button type="button" class="nav-item" [class.active]="activeSection === 'profile'" (click)="activeSection = 'profile'">
+          <i class="pi pi-user"></i>
+          Profile Information
+        </button>
+        <button type="button" class="nav-item" [class.active]="activeSection === 'security'" (click)="activeSection = 'security'">
+          <i class="pi pi-shield"></i>
+          Security & Privacy
+        </button>
+        <button type="button" class="nav-item" [class.active]="activeSection === 'account'" (click)="activeSection = 'account'">
+          <i class="pi pi-cog"></i>
+          Account Settings
+        </button>
+      </nav>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="profile-content">
+      <!-- Profile Information Section -->
+      <div *ngIf="activeSection === 'profile'" class="profile-section">
+        <div class="section-header">
+          <h2>Profile Information</h2>
+          <p>Update your personal information and profile details</p>
+        </div>
+        <!-- Profile Avatar Section -->
+        <div class="profile-avatar-section">
+          <div class="avatar-container">
+            <div class="profile-avatar">
+              <img *ngIf="profileImage || userData.profilePictureUrl" [src]="profileImage || userData.profilePictureUrl" alt="Profile" />
+              <div *ngIf="!(profileImage || userData.profilePictureUrl)" class="avatar-initials">
+                {{ userData.firstName?.[0] || '' }}{{ userData.lastName?.[0] || '' }}
+              </div>
+            </div>
+            <div class="avatar-actions">
+              <label for="profileImageInput" class="btn btn-primary btn-sm" [class.disabled]="isSaving">
+                <i class="pi pi-camera"></i>
+                <span *ngIf="!isSaving">Change Photo</span>
+                <i *ngIf="isSaving" class="pi pi-spinner pi-spin"></i>
+              </label>
+              <input 
+                type="file" 
+                id="profileImageInput" 
+                accept="image/*" 
+                (change)="onProfileImageChange($event)"
+                style="display: none;"
+                [disabled]="isSaving"
+              >
+              <button 
+                type="button" 
+                class="btn btn-outline btn-sm" 
+                (click)="removeProfileImage()"
+                *ngIf="profileImage || userData.profilePictureUrl"
+                [disabled]="isSaving"
+              >
+                <i class="pi pi-trash"></i>
+                <span *ngIf="!isSaving">Remove</span>
+                <i *ngIf="isSaving" class="pi pi-spinner pi-spin"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Profile Form -->
+        <form [formGroup]="profileForm" (ngSubmit)="onProfileUpdate()" class="profile-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="firstName" class="form-label">First Name</label>
+              <input type="text" id="firstName" formControlName="firstName" class="form-input" [class.error]="firstName?.invalid && firstName?.touched" />
+              <div *ngIf="firstName?.invalid && firstName?.touched" class="form-error">
+                <span *ngIf="firstName?.errors?.['required']">First name is required</span>
+                <span *ngIf="firstName?.errors?.['minlength']">First name must be at least 2 characters</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="lastName" class="form-label">Last Name</label>
+              <input type="text" id="lastName" formControlName="lastName" class="form-input" [class.error]="lastName?.invalid && lastName?.touched" />
+              <div *ngIf="lastName?.invalid && lastName?.touched" class="form-error">
+                <span *ngIf="lastName?.errors?.['required']">Last name is required</span>
+                <span *ngIf="lastName?.errors?.['minlength']">Last name must be at least 2 characters</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="email" class="form-label">Email Address</label>
+              <input type="email" id="email" formControlName="email" class="form-input" [class.error]="email?.invalid && email?.touched" />
+              <div *ngIf="email?.invalid && email?.touched" class="form-error">
+                <span *ngIf="email?.errors?.['required']">Email is required</span>
+                <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="phone" class="form-label">Phone Number</label>
+              <input type="tel" id="phone" formControlName="phone" class="form-input" [class.error]="phone?.invalid && phone?.touched" />
+              <div *ngIf="phone?.invalid && phone?.touched" class="form-error">
+                <span *ngIf="phone?.errors?.['required']">Phone number is required</span>
+                <span *ngIf="phone?.errors?.['pattern']">Please enter a valid phone number</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="city" class="form-label">City</label>
+              <input type="text" id="city" formControlName="city" class="form-input" [class.error]="city?.invalid && city?.touched" />
+              <div *ngIf="city?.invalid && city?.touched" class="form-error">
+                <span *ngIf="city?.errors?.['required']">City is required</span>
+              </div>
+            </div>
+            <div class="form-group full-width">
+              <label for="address" class="form-label">Address</label>
+              <input type="text" id="address" formControlName="address" class="form-input" [class.error]="address?.invalid && address?.touched" />
+              <div *ngIf="address?.invalid && address?.touched" class="form-error">
+                <span *ngIf="address?.errors?.['required']">Address is required</span>
+                <span *ngIf="address?.errors?.['minlength']">Address must be at least 10 characters</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="profileForm.invalid || isSaving">
+              <i *ngIf="!isSaving" class="pi pi-check"></i>
+              <i *ngIf="isSaving" class="pi pi-spinner pi-spin"></i>
+              {{ isSaving ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Security Section -->
+      <div *ngIf="activeSection === 'security'" class="settings-section">
+        <div class="section-header">
+          <h2>Security Settings</h2>
+          <p>Change your password</p>
+        </div>
+        <form [formGroup]="passwordForm" class="password-form" (ngSubmit)="onPasswordChange()">
+          <div class="form-group">
+            <label for="currentPassword" class="form-label">Current Password</label>
+            <input id="currentPassword" type="password" formControlName="currentPassword" class="form-input" placeholder="Enter current password" />
+            <div class="form-error" *ngIf="passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched">
+              Current password is required
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="newPassword" class="form-label">New Password</label>
+            <input id="newPassword" type="password" formControlName="newPassword" class="form-input" placeholder="Enter new password" />
+            <div class="form-error" *ngIf="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched">
+              New password is required (min 8 characters)
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+            <input id="confirmPassword" type="password" formControlName="confirmPassword" class="form-input" placeholder="Confirm new password" />
+            <div class="form-error" *ngIf="passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched">
+              Passwords do not match
+            </div>
+          </div>
+          <button type="submit" class="save-btn" [disabled]="!passwordForm.valid || isSaving">
+            {{ isSaving ? 'Changing...' : 'Change Password' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Account Settings Section -->
+      <div *ngIf="activeSection === 'account'" class="profile-section">
+        <div class="section-header">
+          <h2>Account Settings</h2>
+          <p>Manage your account preferences and data</p>
+        </div>
+        <div class="account-sections">
+          <div class="account-card danger">
+            <h3>Delete Account</h3>
+            <p>Permanently delete your account and all associated data. This action cannot be undone.</p>
+            <button type="button" class="btn btn-danger" (click)="showDeleteDialog = true">
+              <i class="pi pi-trash"></i>
+              Delete Account
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Account Confirmation Dialog -->
+  <p-dialog 
+    header="Delete Account" 
+    [(visible)]="showDeleteDialog" 
+    [modal]="true" 
+    [closable]="true"
+    [style]="{width: '450px'}"
+  >
+    <div class="delete-confirmation">
+      <div class="warning-icon">
+        <i class="pi pi-exclamation-triangle"></i>
+      </div>
+      <h3>Are you sure?</h3>
+      <p>This action will permanently delete your account and all associated data. This cannot be undone.</p>
+      <p><strong>All your booking history, favorites, and preferences will be lost.</strong></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" (click)="showDeleteDialog = false">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-danger" (click)="deleteAccount()">
+        <i class="pi pi-trash"></i>
+        Delete Account
+      </button>
+    </div>
+  </p-dialog>
+  <p-toast position="top-right"></p-toast>
+</div>

@@ -1,0 +1,245 @@
+<!-- Add Parking Space Modal -->
+<div class="modal-overlay" *ngIf="showAddSpaceDialog" (click)="onCancelAddSpace()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditMode ? 'Edit Parking Space' : 'Add New Parking Space' }}</h2>
+      <button class="modal-close" (click)="onCancelAddSpace()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+          <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
+
+    <form [formGroup]="parkingSpaceForm" (ngSubmit)="onSubmitParkingSpace()">
+      <div class="modal-content">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="slotNumber" class="form-label">Space Name <span style="color: #dc2626;">*</span></label>
+            <input 
+              id="slotNumber" 
+              type="text" 
+              formControlName="slotNumber" 
+              placeholder="e.g., A-15, Parking Spot 1" 
+              class="form-input" 
+              [class.error]="parkingSpaceForm.get('slotNumber')?.invalid && parkingSpaceForm.get('slotNumber')?.touched" />
+            <div class="form-error" *ngIf="parkingSpaceForm.get('slotNumber')?.invalid && parkingSpaceForm.get('slotNumber')?.touched">
+              Space name is required
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="slotType" class="form-label">Space Type</label>
+            <select id="slotType" formControlName="slotType" class="form-input">
+              <option *ngFor="let type of slotTypes" [value]="type.value">{{ type.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="locationId" class="form-label">Location <span style="color: #dc2626;">*</span></label>
+            <select 
+              id="locationId" 
+              formControlName="locationId" 
+              class="form-input"
+              [class.error]="parkingSpaceForm.get('locationId')?.invalid && parkingSpaceForm.get('locationId')?.touched">
+              <option value="">Select a location</option>
+              <option *ngFor="let location of availableLocations" [value]="location.id">
+                {{ location.name }} - {{ location.address }}
+              </option>
+            </select>
+            <div class="form-error" *ngIf="parkingSpaceForm.get('locationId')?.invalid && parkingSpaceForm.get('locationId')?.touched">
+              Please select a location
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="hourlyRate" class="form-label">Hourly Rate (₹)</label>
+            <input 
+              id="hourlyRate" 
+              type="number" 
+              formControlName="hourlyRate" 
+              placeholder="0.00" 
+              class="form-input"
+              min="0"
+              step="0.5" />
+          </div>
+
+          <div class="form-group">
+            <label for="dailyRate" class="form-label">Daily Rate (₹)</label>
+            <input 
+              id="dailyRate" 
+              type="number" 
+              formControlName="dailyRate" 
+              placeholder="0.00" 
+              class="form-input"
+              min="0"
+              step="1" />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="description" class="form-label">Location/Description <span style="color: #dc2626;">*</span></label>
+            <textarea 
+              id="description" 
+              formControlName="description" 
+              rows="3" 
+              placeholder="Describe the parking space location and features..."
+              class="form-input"
+              [class.error]="parkingSpaceForm.get('description')?.invalid && parkingSpaceForm.get('description')?.touched">
+            </textarea>
+            <div class="form-error" *ngIf="parkingSpaceForm.get('description')?.invalid && parkingSpaceForm.get('description')?.touched">
+              Description must be at least 10 characters
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label">Amenities (Optional)</label>
+            <div class="amenities-grid">
+              <label class="checkbox-item" *ngFor="let amenity of amenities">
+                <input 
+                  type="checkbox" 
+                  [value]="amenity.value" 
+                  [checked]="selectedAmenities.includes(amenity.value)"
+                  (change)="onAmenityChange($event)"
+                  class="checkbox-input" />
+                <span class="checkbox-label">{{ amenity.label }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label">Upload Images (Optional)</label>
+            <div class="file-upload">
+              <input 
+                type="file" 
+                #fileInput 
+                multiple 
+                accept="image/*" 
+                (change)="onFileSelect($event)"
+                class="file-input" />
+              <button type="button" class="file-upload-btn" (click)="fileInput.click()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"/>
+                  <polyline points="7,10 12,15 17,10" stroke="currentColor" stroke-width="2"/>
+                  <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                Choose Images
+              </button>
+              <span class="file-info">{{ getFileUploadText() }}</span>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="!isEditMode">
+            <label class="checkbox-item">
+              <input 
+                type="checkbox" 
+                formControlName="isAvailable" 
+                class="checkbox-input" />
+              <span class="checkbox-label">Available for booking</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="onCancelAddSpace()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="parkingSpaceForm.invalid">
+          {{ isEditMode ? 'Update Space' : 'Add Parking Space' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="parking-spaces-container">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="parking-icon">🅿️</span>
+        Parking Spaces
+      </h1>
+      <p>Manage and monitor all parking space availability</p>
+    </div>
+    <button class="add-btn" (click)="addSpace()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Add Space
+    </button>
+  </div>
+
+  <div class="spaces-grid">
+    <div 
+      *ngFor="let space of spaces; trackBy: trackBySpaceId" 
+      class="space-card"
+      [class.available]="space.status === 'available'"
+      [class.unavailable]="space.status === 'unavailable'"
+      [class.occupied]="space.status === 'occupied'">
+      
+      <div class="space-header">
+        <div class="space-info">
+          <div class="space-name">{{ space.name }}</div>
+          <div class="space-location" *ngIf="space.locationId">{{ space.locationName }}</div>
+        </div>
+        <div class="space-actions">
+          <button class="action-btn edit-btn" (click)="editSpace(space)" title="Edit Space">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="action-btn delete-btn" (click)="deleteSpace(space)" title="Delete Space">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 6h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-status">
+        <span class="status-badge" [ngClass]="'status-' + space.status">
+          {{ space.status | titlecase }}
+        </span>
+      </div>
+
+      <div class="space-details" *ngIf="space.currentBooking">
+        <div class="booking-info">
+          <div class="booking-user">
+            <div class="user-avatar">{{ getInitials(space.currentBooking.userName) }}</div>
+            <span class="user-name">{{ space.currentBooking.userName }}</span>
+          </div>
+          <div class="booking-time">
+            <small>Until {{ space.currentBooking.endTime | date:'h:mm a' }}</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-toggle">
+        <button 
+          class="toggle-btn"
+          [class.active]="space.status === 'available'"
+          (click)="toggleStatus(space)"
+          [disabled]="space.status === 'occupied'">
+          <span class="toggle-slider"></span>
+          <span class="toggle-label">
+            {{ space.status === 'available' ? 'Available' : 'Unavailable' }}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="spaces.length === 0" class="empty-state">
+    <div class="empty-icon">🅿️</div>
+    <h3>No parking spaces</h3>
+    <p>Add your first parking space to get started.</p>
+    <button class="add-btn" (click)="addSpace()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Add Space
+    </button>
+  </div>
+</div>

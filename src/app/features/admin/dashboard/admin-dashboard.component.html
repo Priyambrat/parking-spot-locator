@@ -1,0 +1,75 @@
+<div class="admin-dashboard">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <p>Manage users, parking owners, and system settings</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    <p-card styleClass="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon users-icon">
+          <i class="pi pi-users"></i>
+        </div>
+        <div class="stat-details">
+          <h3>{{ totalUsers }}</h3>
+          <p>Total Users</p>
+        </div>
+      </div>
+    </p-card>
+    <p-card styleClass="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon owners-icon">
+          <i class="pi pi-building"></i>
+        </div>
+        <div class="stat-details">
+          <h3>{{ totalParkingOwners }}</h3>
+          <p>Parking Owners</p>
+        </div>
+      </div>
+    </p-card>
+    <p-card styleClass="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon bookings-icon">
+          <i class="pi pi-calendar"></i>
+        </div>
+        <div class="stat-details">
+          <h3>{{ totalBookings }}</h3>
+          <p>Total Bookings</p>
+        </div>
+      </div>
+    </p-card>
+    <p-card styleClass="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon revenue-icon">
+          <i class="pi pi-dollar"></i>
+        </div>
+        <div class="stat-details">
+          <h3>{{ totalRevenue }}</h3>
+          <p>Total Revenue</p>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- Analytics/Graphs (now always visible) -->
+  <div class="analytics-grid">
+    <div class="chart-container">
+      <h4>User Registration Trends</h4>
+      <p-chart type="line" [data]="userRegistrationData" [options]="chartOptions"></p-chart>
+    </div>
+    <div class="chart-container">
+      <h4>Revenue Overview</h4>
+      <p-chart type="bar" [data]="revenueData" [options]="chartOptions"></p-chart>
+    </div>
+    <div class="chart-container">
+      <h4>Booking Statistics</h4>
+      <p-chart type="doughnut" [data]="bookingData" [options]="chartOptions"></p-chart>
+    </div>
+    <div class="chart-container">
+      <h4>Parking Utilization</h4>
+      <p-chart type="pie" [data]="utilizationData" [options]="chartOptions"></p-chart>
+    </div>
+  </div>
+</div> 

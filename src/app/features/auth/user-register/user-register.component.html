@@ -1,0 +1,310 @@
+<div class="enterprise-login-container">
+  <!-- Left Side - Branding & Info -->
+  <div class="branding-section">
+    <div class="branding-content">
+      <div class="brand-logo">
+        <div class="logo-icon">
+          <i class="pi pi-user"></i>
+        </div>
+        <h1 class="brand-title">ParkingSpot</h1>
+        <p class="brand-subtitle">User Registration</p>
+      </div>
+      
+      <div class="brand-features">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="pi pi-search"></i>
+          </div>
+          <div class="feature-content">
+            <h3>Find Parking Easily</h3>
+            <p>Discover available parking spots near your destination in real-time</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="pi pi-credit-card"></i>
+          </div>
+          <div class="feature-content">
+            <h3>Quick Booking</h3>
+            <p>Book and pay for parking spaces instantly with secure payment</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="pi pi-mobile"></i>
+          </div>
+          <div class="feature-content">
+            <h3>Mobile Access</h3>
+            <p>Access your parking bookings and manage your account on the go</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="brand-footer">
+        <p>&copy; 2024 ParkingSpot. All rights reserved.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side - Registration Form -->
+  <div class="login-section">
+    <div class="login-container">
+      <div class="login-header">
+        <h2>Create Your Account</h2>
+        <p>Join thousands of users who trust ParkingSpot for their parking needs</p>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="login-form">
+        
+        <!-- Personal Information Section -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-user"></i>
+            Personal Information
+          </h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName" class="form-label">First Name</label>
+              <input 
+                id="firstName" 
+                type="text" 
+                pInputText 
+                formControlName="firstName" 
+                placeholder="Enter your first name"
+                class="form-input"
+                [class.ng-invalid]="firstName?.invalid && firstName?.touched"
+              />
+              <div *ngIf="firstName?.invalid && firstName?.touched" class="error-message">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span *ngIf="firstName?.errors?.['required']">First name is required</span>
+                <span *ngIf="firstName?.errors?.['minlength']">First name must be at least 2 characters</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="lastName" class="form-label">Last Name</label>
+              <input 
+                id="lastName" 
+                type="text" 
+                pInputText 
+                formControlName="lastName" 
+                placeholder="Enter your last name"
+                class="form-input"
+                [class.ng-invalid]="lastName?.invalid && lastName?.touched"
+              />
+              <div *ngIf="lastName?.invalid && lastName?.touched" class="error-message">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span *ngIf="lastName?.errors?.['required']">Last name is required</span>
+                <span *ngIf="lastName?.errors?.['minlength']">Last name must be at least 2 characters</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email" class="form-label">Email Address</label>
+              <input 
+                id="email" 
+                type="email" 
+                pInputText 
+                formControlName="email" 
+                placeholder="Enter your email address"
+                class="form-input"
+                [class.ng-invalid]="email?.invalid && email?.touched"
+              />
+              <div *ngIf="email?.invalid && email?.touched" class="error-message">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span *ngIf="email?.errors?.['required']">Email is required</span>
+                <span *ngIf="email?.errors?.['email']">Please enter a valid email address</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="phone" class="form-label">Phone Number</label>
+              <input 
+                id="phone" 
+                type="tel" 
+                pInputText 
+                formControlName="phone" 
+                placeholder="Enter your phone number"
+                class="form-input"
+                [class.ng-invalid]="phone?.invalid && phone?.touched"
+              />
+              <div *ngIf="phone?.invalid && phone?.touched" class="error-message">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span *ngIf="phone?.errors?.['required']">Phone number is required</span>
+                <span *ngIf="phone?.errors?.['pattern']">Please enter a valid phone number</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="password" class="form-label">Password</label>
+              <p-password 
+                id="password" 
+                formControlName="password" 
+                [feedback]="true" 
+                toggleMask
+                placeholder="Create a strong password"
+                class="form-input"
+                [class.ng-invalid]="password?.invalid && password?.touched"
+                [style]="{'width': '100%'}"
+              ></p-password>
+              <div *ngIf="password?.invalid && password?.touched" class="error-message">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span *ngIf="password?.errors?.['required']">Password is required</span>
+                <span *ngIf="password?.errors?.['minlength']">Password must be at least 8 characters</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword" class="form-label">Confirm Password</label>
+              <p-password 
+                id="confirmPassword" 
+                formControlName="confirmPassword" 
+                [feedback]="false" 
+                toggleMask
+                placeholder="Confirm your password"
+                class="form-input"
+                [class.ng-invalid]="confirmPassword?.invalid && confirmPassword?.touched"
+                [style]="{'width': '100%'}"
+              ></p-password>
+              <div *ngIf="confirmPassword?.invalid && confirmPassword?.touched" class="error-message">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span *ngIf="confirmPassword?.errors?.['required']">Please confirm your password</span>
+                <span *ngIf="confirmPassword?.errors?.['passwordMismatch']">Passwords do not match</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location Information Section -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-map-marker"></i>
+            Location Information
+          </h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="city" class="form-label">City</label>
+              <p-dropdown 
+                id="city" 
+                formControlName="city" 
+                [options]="cities" 
+                placeholder="Select your city"
+                class="form-input"
+                [class.ng-invalid]="city?.invalid && city?.touched"
+                [style]="{'width': '100%'}"
+              ></p-dropdown>
+              <div *ngIf="city?.invalid && city?.touched" class="error-message">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span *ngIf="city?.errors?.['required']">Please select your city</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="address" class="form-label">Address</label>
+              <input 
+                id="address" 
+                type="text" 
+                pInputText 
+                formControlName="address" 
+                placeholder="Enter your complete address"
+                class="form-input"
+                [class.ng-invalid]="address?.invalid && address?.touched"
+              />
+              <div *ngIf="address?.invalid && address?.touched" class="error-message">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span *ngIf="address?.errors?.['required']">Address is required</span>
+                <span *ngIf="address?.errors?.['minlength']">Address must be at least 10 characters</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms and Conditions Section -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-shield"></i>
+            Terms & Conditions
+          </h3>
+          
+          <div class="form-group">
+            <div class="checkbox-group">
+              <p-checkbox 
+                formControlName="acceptTerms" 
+                inputId="acceptTerms" 
+                [binary]="true"
+              ></p-checkbox>
+              <label for="acceptTerms" class="checkbox-label">
+                I accept the <a href="#" class="link-primary">Terms of Service</a> and agree to comply with all applicable laws and regulations.
+              </label>
+            </div>
+            <div *ngIf="acceptTerms?.invalid && acceptTerms?.touched" class="error-message">
+              <i class="pi pi-exclamation-triangle"></i>
+              <span>You must accept the terms of service</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="checkbox-group">
+              <p-checkbox 
+                formControlName="acceptPrivacy" 
+                inputId="acceptPrivacy" 
+                [binary]="true"
+              ></p-checkbox>
+              <label for="acceptPrivacy" class="checkbox-label">
+                I agree to the <a href="#" class="link-primary">Privacy Policy</a> and consent to the processing of my personal data.
+              </label>
+            </div>
+            <div *ngIf="acceptPrivacy?.invalid && acceptPrivacy?.touched" class="error-message">
+              <i class="pi pi-exclamation-triangle"></i>
+              <span>You must accept the privacy policy</span>
+            </div>
+          </div>
+        </div>
+
+        <button 
+          type="submit" 
+          pButton 
+          label="Create Account" 
+          class="login-button" 
+          [disabled]="userForm.invalid || isLoading"
+          [loading]="isLoading"
+        ></button>
+
+        <!-- Demo Data Section -->
+        <div class="demo-section">
+          <div class="demo-header">
+            <i class="pi pi-info-circle"></i>
+            <span>Demo Data</span>
+          </div>
+          <button 
+            type="button" 
+            pButton 
+            label="Fill Demo Data" 
+            class="demo-button" 
+            (click)="fillDemoData()"
+          ></button>
+        </div>
+      </form>
+
+      <div class="login-footer">
+        <p>Already have an account? 
+          <a routerLink="/auth/login" class="signup-link">Sign in here</a>
+        </p>
+        <p class="parking-owner-link">
+          Are you a parking owner? 
+          <a routerLink="/auth/parking-owner-register" class="signup-link">Register your facility</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-toast></p-toast> 

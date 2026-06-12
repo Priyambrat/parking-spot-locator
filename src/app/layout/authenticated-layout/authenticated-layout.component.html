@@ -1,0 +1,124 @@
+<div class="authenticated-layout">
+  <!-- Mobile Sidebar Toggle -->
+  <div class="mobile-toggle" (click)="toggleSidebar()">
+    <i class="pi pi-bars"></i>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.sidebar-open]="sidebarVisible">
+    <div class="sidebar-header">
+      <div class="brand">
+        <i class="pi pi-car"></i>
+        <span class="brand-name">ParkingSpot</span>
+      </div>
+      <button class="close-sidebar" (click)="toggleSidebar()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-content">
+      <p-menu 
+        [model]="menuItems" 
+        [style]="{'width': '100%', 'border': 'none'}"
+        styleClass="sidebar-menu"
+      ></p-menu>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <p-avatar 
+          [label]="getUserInitials()" 
+          size="large" 
+          shape="circle"
+          styleClass="user-avatar"
+        ></p-avatar>
+        <div class="user-details">
+          <div class="user-name"> {{ currentUser?.name || (currentUser?.firstName + ' ' + currentUser?.lastName) || 'User' }}</div>
+          <div class="user-role">
+            {{ getUserRoleDisplay() }}
+          </div>
+        </div>
+      </div>
+      <button 
+        pButton 
+        label="Logout" 
+        icon="pi pi-sign-out" 
+        class="logout-button"
+        (click)="logout()"
+      ></button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <button 
+          class="menu-toggle" 
+          (click)="toggleSidebar()"
+        >
+          <i class="pi pi-bars"></i>
+        </button>
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="user-menu">
+          <p-dropdown 
+            [options]="[]" 
+            placeholder=""
+            [style]="{'width': 'auto'}"
+            styleClass="user-dropdown"
+          >
+            <ng-template pTemplate="trigger">
+              <div class="user-trigger">
+                <p-avatar 
+                  [label]="getUserInitials()" 
+                  size="normal" 
+                  shape="circle"
+                ></p-avatar>
+                <span class="user-name">{{ currentUser?.name || 'User' }}</span>
+                <i class="pi pi-chevron-down"></i>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="item" let-item>
+              <div class="dropdown-item" (click)="logout()">
+                <i class="pi pi-sign-out"></i>
+                <span>Logout</span>
+              </div>
+            </ng-template>
+          </p-dropdown>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-left">
+          <span>&copy; 2024 ParkingSpot. All rights reserved.</span>
+        </div>
+        <div class="footer-right">
+          <a href="#" class="footer-link">Privacy Policy</a>
+          <a href="#" class="footer-link">Terms of Service</a>
+          <a href="#" class="footer-link">Support</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Overlay for mobile -->
+  <div 
+    class="sidebar-overlay" 
+    [class.overlay-visible]="sidebarVisible"
+    (click)="toggleSidebar()"
+  ></div>
+</div> 

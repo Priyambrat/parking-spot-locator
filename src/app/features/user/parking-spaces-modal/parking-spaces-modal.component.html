@@ -1,0 +1,237 @@
+<div class="modal-overlay" *ngIf="isVisible" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ location?.name }}</h2>
+      <button class="close-btn" (click)="closeModal()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+          <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Location Info -->
+      <div class="location-info-card">
+        <div class="location-details">
+          <p class="address">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" stroke-width="2"/>
+              <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            {{ location?.address }}
+          </p>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label"><b>Opening Hours:</b></span>
+              <span class="value">{{ location?.openTime }} - {{ location?.closeTime }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label"><b>Total Spaces:</b></span>
+              <span class="value">{{ parkingSpaces.length }}</span>
+            </div>
+          </div>
+          <div class="description" *ngIf="location?.description">
+            <p>{{ location?.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="isLoadingSpaces">
+        <div class="spinner"></div>
+        <p>Loading parking spaces...</p>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-state" *ngIf="errorMessage">
+        <div class="error-icon">⚠️</div>
+        <p>{{ errorMessage }}</p>
+        <button class="btn btn-outline" (click)="loadParkingSpaces()">Try Again</button>
+      </div>
+
+      <!-- Parking Spaces Grid -->
+      <div class="spaces-section" *ngIf="!isLoadingSpaces && !errorMessage">
+        <div class="section-header">
+          <h3>Available Parking Spaces</h3>
+          <div class="legend">
+            <span class="legend-item">
+              <span class="space-indicator available"></span>
+              Available
+            </span>
+            <span class="legend-item">
+              <span class="space-indicator occupied"></span>
+              Occupied
+            </span>
+            <span class="legend-item">
+              <span class="space-indicator reserved"></span>
+              Reserved
+            </span>
+          </div>
+        </div>
+
+        <div class="spaces-grid" *ngIf="parkingSpaces.length > 0">
+          <div 
+            *ngFor="let space of parkingSpaces" 
+            class="space-card"
+            [class.available]="space.status === 'available'"
+            [class.occupied]="space.status === 'occupied'"
+            [class.reserved]="space.status === 'reserved'"
+            [class.selected]="selectedSpace?.id === space.id"
+            (click)="selectSpace(space)">
+            
+            <div class="space-header">
+              <span class="space-number">{{ space.name }}</span>
+              <span class="space-type">{{ getSpaceTypeDisplayName(space.type) }}</span>
+            </div>
+            
+            <div class="space-details">
+              <div class="space-info">
+                <span class="price">₹{{ space.hourlyRate }}/hr</span>
+                <span class="size">{{ getSpaceSize(space.type) }}</span>
+              </div>
+              
+              <!-- Show specific location if available -->
+              <div class="space-location" *ngIf="space.specificLocation">
+                <small class="text-muted">{{ space.specificLocation }}</small>
+              </div>
+              
+              <div class="space-features" *ngIf="space.amenities?.length">
+                <span *ngFor="let feature of space.amenities.slice(0, 2)" class="feature-tag">
+                  {{ getFeatureDisplayName(feature) }}
+                </span>
+                <span *ngIf="space.amenities.length > 2" class="feature-more">
+                  +{{ space.amenities.length - 2 }}
+                </span>
+              </div>
+            </div>
+
+            <div class="space-status">
+              <span *ngIf="space.status === 'available'" class="status available">Available</span>
+              <span *ngIf="space.status === 'occupied'" class="status occupied">Occupied</span>
+              <span *ngIf="space.status === 'reserved'" class="status reserved">Reserved</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-spaces" *ngIf="parkingSpaces.length === 0">
+          <div class="empty-icon">🅿️</div>
+          <h3>No parking spaces available</h3>
+          <p>All spaces are currently occupied or under maintenance.</p>
+        </div>
+      </div>
+
+      <!-- Booking Form -->
+      <div class="booking-section" *ngIf="selectedSpace && selectedSpace.status === 'available'">
+        <h3>Book Parking Space {{ selectedSpace.name }}</h3>
+        
+        <!-- Space Details Summary -->
+        <div class="space-details-summary">
+          <div class="summary-row">
+            <span><strong>Location:</strong> {{ selectedSpace.specificLocation }}</span>
+          </div>
+          <div class="summary-row">
+            <span><strong>Type:</strong> {{ getSpaceTypeDisplayName(selectedSpace.type) }}</span>
+          </div>
+          <div class="summary-row">
+            <span><strong>Rates:</strong> ₹{{ selectedSpace.hourlyRate }}/hour, ₹{{ selectedSpace.dailyRate }}/day</span>
+          </div>
+          <div class="summary-row" *ngIf="selectedSpace.amenities?.length">
+            <span><strong>Features:</strong> {{ selectedSpace.amenities.join(', ') }}</span>
+          </div>
+        </div>
+
+        <form class="booking-form" (ngSubmit)="submitBooking()">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="startTime">Start Time</label>
+              <input 
+                type="datetime-local" 
+                id="startTime" 
+                [(ngModel)]="bookingData.startTime" 
+                name="startTime"
+                [min]="minDateTime"
+                required 
+                class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="endTime">End Time</label>
+              <input 
+                type="datetime-local" 
+                id="endTime" 
+                [(ngModel)]="bookingData.endTime" 
+                name="endTime"
+                [min]="bookingData.startTime"
+                required 
+                class="form-input">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="vehicleType">Vehicle Type</label>
+              <select 
+                id="vehicleType" 
+                [(ngModel)]="bookingData.vehicleType" 
+                name="vehicleType"
+                class="form-select">
+                <option value="">Select Vehicle Type</option>
+                <option value="car">Car</option>
+                <option value="motorcycle">Motorcycle</option>
+                <option value="suv">SUV</option>
+                <option value="truck">Truck</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="specialRequests">Special Requests (Optional)</label>
+              <textarea 
+                id="specialRequests" 
+                [(ngModel)]="bookingData.specialRequests" 
+                name="specialRequests"
+                placeholder="Any special requirements..."
+                class="form-input"
+                rows="3">
+              </textarea>
+            </div>
+            <div class="form-group">
+              <label for="vehiclePlate">Vehicle Plate Number</label>
+              <input 
+                type="text" 
+                id="vehiclePlate" 
+                [(ngModel)]="bookingData.vehicleNumber"
+                name="vehiclePlate"
+                placeholder="e.g., GJ01AB1234"
+                class="form-input">
+            </div>
+          </div>
+
+          <div class="booking-summary" *ngIf="bookingData.startTime && bookingData.endTime">
+            <div class="summary-item">
+              <span>Duration:</span>
+              <span>{{ calculateDuration() }}</span>
+            </div>
+            <div class="summary-item">
+              <span>Rate:</span>
+              <span>₹{{ selectedSpace.hourlyRate }}/hour</span>
+            </div>
+            <div class="summary-item total">
+              <span>Total Amount:</span>
+              <span>₹{{ calculateTotalAmount() }}</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" (click)="cancelSelection()">Cancel</button>
+            <button 
+              type="submit" 
+              class="btn btn-primary" 
+              [disabled]="isBooking || !isBookingFormValid()">
+              {{ isBooking ? 'Booking...' : 'Book Now' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

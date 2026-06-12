@@ -1,0 +1,322 @@
+<div class="find-parking-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="map-icon">🗺️</span>
+        Find Parking
+      </h1>
+      <p>Discover available parking spots near you</p>
+    </div>
+    <div class="header-actions">
+      <button class="location-btn" (click)="getCurrentLocation()" [disabled]="isLoadingLocation">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="3,11 22,2 13,21 11,13 3,11" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        {{ isLoadingLocation ? 'Locating...' : 'My Location' }}
+      </button>
+      <button class="filter-btn" (click)="toggleFilters()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46 22,3" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filter Section -->
+  <div class="search-filter-section">
+    <div class="search-container">
+      <div class="search-box">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+          <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <input 
+          #searchInput
+          type="text" 
+          placeholder="Search for parking locations, addresses, or landmarks..." 
+          class="search-input"
+          [(ngModel)]="searchQuery"
+          (input)="onSearchInput()"
+          (keyup.enter)="performSearch()"
+          (focus)="showSearchSuggestions = true" />
+        <button class="clear-search" *ngIf="searchQuery" (click)="clearSearch()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Search Suggestions -->
+      <div class="search-suggestions" *ngIf="showSearchSuggestions && searchSuggestions.length > 0">
+        <div 
+          *ngFor="let suggestion of searchSuggestions; let i = index"
+          class="suggestion-item"
+          (click)="selectSuggestion(suggestion)"
+          [class.highlighted]="i === highlightedSuggestion">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <div class="suggestion-content">
+            <span class="suggestion-name">{{ suggestion.name }}</span>
+            <span class="suggestion-address">{{ suggestion.address }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Filters -->
+    <div class="quick-filters">
+      <button 
+        *ngFor="let filter of quickFilters"
+        class="filter-chip"
+        [class.active]="selectedQuickFilters.includes(filter.value)"
+        (click)="toggleQuickFilter(filter.value)">
+        {{ filter.label }}
+      </button>
+    </div>
+
+    <!-- Advanced Filters Panel -->
+    <div class="advanced-filters" [class.open]="showAdvancedFilters">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label class="filter-label">Price Range (₹/hour)</label>
+          <div class="price-range">
+            <input type="number" [(ngModel)]="filters.minPrice" placeholder="Min" class="filter-input">
+            <span>to</span>
+            <input type="number" [(ngModel)]="filters.maxPrice" placeholder="Max" class="filter-input">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Distance</label>
+          <select [(ngModel)]="filters.maxDistance" class="filter-select">
+            <option value="1">Within 1km</option>
+            <option value="2">Within 2km</option>
+            <option value="5">Within 5km</option>
+            <option value="10">Within 10km</option>
+            <option value="0">Any distance</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Vehicle Type</label>
+          <select [(ngModel)]="filters.vehicleType" class="filter-select">
+            <option value="">All Vehicles</option>
+            <option value="car">Car</option>
+            <option value="motorcycle">Motorcycle</option>
+            <option value="suv">SUV</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Amenities</label>
+          <div class="amenities-filter">
+            <label *ngFor="let amenity of availableAmenities" class="checkbox-item">
+              <input 
+                type="checkbox" 
+                [value]="amenity.value"
+                (change)="onAmenityFilterChange($event)"
+                class="checkbox-input">
+              <span class="checkbox-label">{{ amenity.label }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn btn-outline" (click)="resetFilters()">Reset</button>
+          <button class="btn btn-primary" (click)="applyFilters()">Apply Filters</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <!-- Leaflet Map Container -->
+    <div class="map-section">
+      <div #mapContainer id="map" class="leaflet-map"></div>
+
+      <!-- Map Controls -->
+      <div class="map-controls">
+        <button class="map-control-btn" (click)="toggleMapType()" title="Switch to satellite view">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14.5 2H9.5L4 7.5V16.5L9.5 22H14.5L20 16.5V7.5L14.5 2Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 8L8 12L12 16L16 12Z" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        
+        <button class="map-control-btn" (click)="toggleTraffic()" [class.active]="showTraffic" title="Toggle Traffic">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 12h8" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 8v8" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        
+        <button class="map-control-btn" (click)="centerOnUser()" title="Center on my location">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="3,11 22,2 13,21 11,13 3,11" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        
+        <button class="map-control-btn" (click)="toggleListView()" title="Toggle list view">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="8" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2"/>
+            <line x1="8" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="8" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="2"/>
+            <line x1="3" y1="6" x2="3.01" y2="6" stroke="currentColor" stroke-width="2"/>
+            <line x1="3" y1="12" x2="3.01" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="3" y1="18" x2="3.01" y2="18" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div class="loading-overlay" *ngIf="isLoadingLocations">
+        <div class="loading-spinner"></div>
+        <p>Finding parking locations...</p>
+      </div>
+    </div>
+
+    <!-- Sidebar List View -->
+    <div class="sidebar" [class.open]="showListView">
+      <div class="sidebar-header">
+        <h3>
+          Parking Locations 
+          <span class="location-count">({{ filteredParkingLocations.length }})</span>
+        </h3>
+        <button class="sidebar-close" (click)="toggleListView()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-filters">
+        <select [(ngModel)]="listSortBy" (change)="sortLocationsList()" class="sort-select">
+          <option value="distance">Sort by Distance</option>
+          <option value="price">Sort by Price</option>
+          <option value="rating">Sort by Rating</option>
+          <option value="availability">Sort by Availability</option>
+        </select>
+      </div>
+
+      <div class="locations-list">
+        <div 
+          *ngFor="let location of getSortedLocations(); trackBy: trackByLocationId"
+          class="location-card"
+          [class.selected]="selectedLocation?.id === location.id"
+          (click)="selectParkingLocationFromList(location)">
+          
+          <div class="location-header">
+            <h4>{{ location.name }}</h4>
+            <div class="location-status">
+              <span class="availability-indicator" [class]="getAvailabilityClass(location)"></span>
+              <span class="availability-text">{{ getAvailabilityText(location) }}</span>
+            </div>
+          </div>
+
+          <p class="location-address">{{ location.address }}</p>
+
+          <div class="location-info">
+            <div class="info-row">
+              <div class="info-item">
+                <span class="info-icon">⏰</span>
+                <span>
+                  {{ location.openTime || 'N/A' }} - {{ location.closeTime || 'N/A' }}
+                </span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">📍</span>
+                <span>{{ location.distance | number:'1.1-1' }}km</span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">⭐</span>
+                <span>{{ location.rating }}/5</span>
+              </div>
+            </div>
+            
+            <div class="info-row">
+              <div class="info-item">
+                <span class="info-icon">🅿️</span>
+                <span>{{ location.availableSlots }}/{{ location.totalSlots }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">⏰</span>
+                <span>{{ getOpenStatus(location) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">🕒</span>
+                <span>{{ getEstimatedArrivalTime(location) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="location-amenities">
+            <span 
+              *ngFor="let amenity of location.amenities.slice(0, 4)" 
+              class="amenity-chip">
+              {{ getAmenityLabel(amenity) }}
+            </span>
+            <span *ngIf="location.amenities.length > 4" class="amenity-more">
+              +{{ location.amenities.length - 4 }}
+            </span>
+          </div>
+
+          <div class="location-actions">
+            <button class="btn btn-outline btn-xs" (click)="getDirections(location.id); $event.stopPropagation()">
+              Directions
+            </button> 
+            <button class="btn btn-outline btn-xs" (click)="addToFavorites(location); $event.stopPropagation()">
+              Save
+            </button>
+            <button 
+            class="btn btn-primary btn-xs" 
+            (click)="openParkingModal(location.id); $event.stopPropagation()"
+            [disabled]="location.availableSlots === 0">
+            {{ location.availableSlots > 0 ? 'Book' : 'Inactive' }}
+          </button>
+
+          
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredParkingLocations.length === 0" class="empty-state">
+          <div class="empty-icon">🅿️</div>
+          <h3>No parking found</h3>
+          <p>Try adjusting your search or filters</p>
+          <button class="btn btn-outline" (click)="resetFilters()">Reset Filters</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Parking Spaces Modal -->
+<app-parking-spaces-modal
+  [location]="selectedLocationForModal"
+  [isVisible]="showParkingModal"
+  (closeModalEvent)="closeParkingModal()"
+  (bookingSuccess)="onBookingSuccess($event)">
+</app-parking-spaces-modal>
+
+<!-- Toast Notification -->
+<div class="toast-container" *ngIf="showToast">
+  <div class="toast" [ngClass]="toastType">
+    <div class="toast-content">
+      <span class="toast-message">{{ toastMessage }}</span>
+      <button class="toast-close" (click)="hideToast()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+          <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>

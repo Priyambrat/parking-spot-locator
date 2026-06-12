@@ -1,11 +1,17 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ToastModule } from 'primeng/toast';
+import { RouterModule } from '@angular/router';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrls: ['./app.component.scss'],
+  imports: [ToastModule, RouterModule],
+  providers: [
+    MessageService // ✅ register it here
+  ]
 })
 export class AppComponent {
   title = 'parking-spot-locator';

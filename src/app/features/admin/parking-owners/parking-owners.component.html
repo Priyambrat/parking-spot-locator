@@ -1,0 +1,324 @@
+<div class="parking-owners-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <i class="pi pi-car parking-icon"></i>
+        Parking Owners Management
+      </h1>
+      <p>Manage all parking owners and their statuses in the system.</p>
+    </div>
+    <button class="add-btn" (click)="openAddDialog()">
+      <i class="pi pi-plus"></i>
+      Add Owner
+    </button>
+  </div>
+
+  <!-- Search Section -->
+  <div class="search-section">
+    <div class="search-container">
+      <div class="search-input-wrapper">
+        <i class="pi pi-search search-icon"></i>
+        <input 
+          type="text" 
+          class="search-input" 
+          [(ngModel)]="globalFilter" 
+          (input)="onFilterChange()" 
+          placeholder="Search owners by name, business, location, status..."
+        >
+        <button 
+          *ngIf="globalFilter" 
+          class="clear-btn" 
+          (click)="clearFilter()"
+          title="Clear search"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owners Table -->
+  <div class="table-section" *ngIf="!loading && pagedOwners.length > 0">
+    <div class="table-container">
+      <table class="owners-table">
+        <thead>
+          <tr>
+            <th style="width: 60px;">No.</th>
+            <th style="width: 200px;">Owner</th>
+            <th>Business Name</th>
+            <th>Location</th>
+            <th style="width: 100px;">Total Slots</th>
+            <th style="width: 120px;">Rates</th>
+            <th style="width: 100px;">Status</th>
+            <th style="width: 120px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let owner of pagedOwners; let i = index" class="owner-row">
+            <td class="row-number">{{ (currentPage * rows) + i + 1 }}</td>
+            <td class="owner-cell">
+              <div class="owner-info">
+                <div class="owner-avatar">
+                  {{ getUserInitials(owner.name) }}
+                </div>
+                <div class="owner-details">
+                  <div class="owner-name">{{ owner.name }}</div>
+                  <div class="owner-email">{{ owner.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="business-cell">
+              <div class="business-info">
+                <div class="business-name">{{ owner.businessName }}</div>
+                <div class="business-type">{{ owner.businessType }}</div>
+              </div>
+            </td>
+            <td class="location-cell">
+              <div class="location-info">
+                <i class="pi pi-map-marker location-icon"></i>
+                <span>{{ owner.location }}</span>
+              </div>
+            </td>
+            <td class="slots-cell">
+              <div class="slots-info">
+                <i class="pi pi-car slots-icon"></i>
+                <span>{{ owner.totalSlots }}</span>
+              </div>
+            </td>
+            <td class="rates-cell">
+              <div class="rates-info">
+                <div class="rate-item">
+                  <span class="rate-label">H:</span>
+                  <span class="rate-value">${{ owner.hourlyRate }}</span>
+                </div>
+                <div class="rate-item">
+                  <span class="rate-label">D:</span>
+                  <span class="rate-value">${{ owner.dailyRate }}</span>
+                </div>
+              </div>
+            </td>
+            <td class="status-cell">
+              <span class="status-badge" [ngClass]="'status-' + owner.status">
+                {{ owner.status }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <div class="owner-actions">
+                <button class="action-btn view-btn" title="View Details">
+                  <i class="pi pi-eye"></i>
+                </button>
+                <button class="action-btn edit-btn" (click)="openEditDialog(owner)" title="Edit Owner">
+                  <i class="pi pi-pencil"></i>
+                </button>
+                <button class="action-btn delete-btn" (click)="deleteParkingOwner(owner.id)" title="Delete Owner">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p>Loading parking owners...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && pagedOwners.length === 0">
+    <div class="empty-icon">
+      <i class="pi pi-car"></i>
+    </div>
+    <h3>No Parking Owners Found</h3>
+    <p>{{ globalFilter ? 'No owners match your search criteria.' : 'Get started by adding your first parking owner.' }}</p>
+    <button class="add-btn" (click)="openAddDialog()" *ngIf="!globalFilter">
+      <i class="pi pi-plus"></i>
+      Add First Owner
+    </button>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-section" *ngIf="!loading && filteredOwners.length > rows">
+    <div class="pagination-info">
+      Showing {{ (currentPage * rows) + 1 }} to {{ Math.min((currentPage + 1) * rows, filteredOwners.length) }} of {{ filteredOwners.length }} owners
+    </div>
+    <div class="pagination-controls">
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === 0"
+        (click)="goToPage(currentPage - 1)"
+      >
+        <i class="pi pi-chevron-left"></i>
+      </button>
+      <span class="page-info">{{ currentPage + 1 }} of {{ Math.ceil(filteredOwners.length / rows) }}</span>
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage >= Math.ceil(filteredOwners.length / rows) - 1"
+        (click)="goToPage(currentPage + 1)"
+      >
+        <i class="pi pi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Dialog -->
+<div class="modal-overlay" *ngIf="editDialogVisible" (click)="closeEditDialog()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Edit Parking Owner</h2>
+      <button class="close-btn" (click)="closeEditDialog()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <form [formGroup]="editForm" (ngSubmit)="saveChanges()">
+        <!-- Personal Information -->
+        <div class="form-section">
+          <h4>Personal Information</h4>
+          <div class="form-row">
+            <div class="form-field">
+              <label>First Name *</label>
+              <input type="text" formControlName="firstName" placeholder="Enter first name">
+              <div class="error-message" *ngIf="editForm.get('firstName')?.invalid && editForm.get('firstName')?.touched">
+                First name is required (min 2 characters)
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Last Name *</label>
+              <input type="text" formControlName="lastName" placeholder="Enter last name">
+              <div class="error-message" *ngIf="editForm.get('lastName')?.invalid && editForm.get('lastName')?.touched">
+                Last name is required (min 2 characters)
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Email *</label>
+              <input type="email" formControlName="email" placeholder="Enter email address">
+              <div class="error-message" *ngIf="editForm.get('email')?.invalid && editForm.get('email')?.touched">
+                Valid email is required
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Phone *</label>
+              <input type="tel" formControlName="phone" placeholder="Enter phone number">
+              <div class="error-message" *ngIf="editForm.get('phone')?.invalid && editForm.get('phone')?.touched">
+                Phone number is required
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Business Information -->
+        <div class="form-section">
+          <h4>Business Information</h4>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Business Name *</label>
+              <input type="text" formControlName="businessName" placeholder="Enter business name">
+              <div class="error-message" *ngIf="editForm.get('businessName')?.invalid && editForm.get('businessName')?.touched">
+                Business name is required (min 3 characters)
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Business Type *</label>
+              <select formControlName="businessType">
+                <option value="">Select business type</option>
+                <option *ngFor="let type of businessTypes" [value]="type.value">{{ type.label }}</option>
+              </select>
+              <div class="error-message" *ngIf="editForm.get('businessType')?.invalid && editForm.get('businessType')?.touched">
+                Business type is required
+              </div>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Business Address *</label>
+            <textarea formControlName="businessAddress" placeholder="Enter business address" rows="3"></textarea>
+            <div class="error-message" *ngIf="editForm.get('businessAddress')?.invalid && editForm.get('businessAddress')?.touched">
+              Business address is required (min 10 characters)
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Business Description *</label>
+            <textarea formControlName="businessDescription" placeholder="Enter business description" rows="3"></textarea>
+            <div class="error-message" *ngIf="editForm.get('businessDescription')?.invalid && editForm.get('businessDescription')?.touched">
+              Business description is required (min 20 characters)
+            </div>
+          </div>
+        </div>
+
+        <!-- Parking Information -->
+        <div class="form-section">
+          <h4>Parking Information</h4>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Total Slots *</label>
+              <input type="number" formControlName="totalSlots" min="1" max="10000" placeholder="Enter total slots">
+              <div class="error-message" *ngIf="editForm.get('totalSlots')?.invalid && editForm.get('totalSlots')?.touched">
+                Total slots must be at least 1
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Status *</label>
+              <select formControlName="status">
+                <option value="">Select status</option>
+                <option *ngFor="let status of statusOptions" [value]="status.value">{{ status.label }}</option>
+              </select>
+              <div class="error-message" *ngIf="editForm.get('status')?.invalid && editForm.get('status')?.touched">
+                Status is required
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Hourly Rate ($) *</label>
+              <input type="number" formControlName="hourlyRate" min="0" max="1000" step="0.01" placeholder="0.00">
+              <div class="error-message" *ngIf="editForm.get('hourlyRate')?.invalid && editForm.get('hourlyRate')?.touched">
+                Hourly rate must be 0 or greater
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Daily Rate ($) *</label>
+              <input type="number" formControlName="dailyRate" min="0" max="10000" step="0.01" placeholder="0.00">
+              <div class="error-message" *ngIf="editForm.get('dailyRate')?.invalid && editForm.get('dailyRate')?.touched">
+                Daily rate must be 0 or greater
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeEditDialog()">
+        <i class="pi pi-times"></i>
+        Cancel
+      </button>
+      <button class="save-btn" (click)="saveChanges()" [disabled]="editForm.invalid || editLoading">
+        <i class="pi pi-check" *ngIf="!editLoading"></i>
+        <div class="loading-spinner-small" *ngIf="editLoading"></div>
+        {{ editLoading ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Messages -->
+<div class="toast-container" *ngIf="toastMessage">
+  <div class="toast-message" [ngClass]="'toast-' + toastMessage.type">
+    <i class="pi" [ngClass]="getToastIcon(toastMessage.type)"></i>
+    <div class="toast-content">
+      <div class="toast-title">{{ toastMessage.title }}</div>
+      <div class="toast-text">{{ toastMessage.message }}</div>
+    </div>
+    <button class="toast-close" (click)="hideToast()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+</div>

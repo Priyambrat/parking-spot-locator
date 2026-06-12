@@ -1,0 +1,433 @@
+<div class="user-dashboard-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-content">
+        <h1>
+          <span class="dashboard-icon">👋</span>
+          Welcome back, {{ currentUser.name }}!
+        </h1>
+        <p>Manage your bookings and parking preferences</p>
+      </div>
+      <div class="header-actions">
+        <div class="user-menu" [class.open]="showUserMenu">
+          <button class="user-menu-trigger" (click)="toggleUserMenu()">
+            <div class="user-avatar">{{ getInitials(currentUser.name) }}</div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polyline points="6,9 12,15 18,9" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </button>
+          <div class="user-menu-dropdown" *ngIf="showUserMenu">
+            <a href="#" class="menu-item" (click)="goToProfile(); $event.preventDefault()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              Profile Settings
+            </a>
+            <a href="#" class="menu-item" (click)="goToPaymentMethods(); $event.preventDefault()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M2 10h20" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              Payment Methods
+            </a>
+            <a href="#" class="menu-item" (click)="logout(); $event.preventDefault()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="2"/>
+                <polyline points="16,17 21,12 16,7" stroke="currentColor" stroke-width="2"/>
+                <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+      <div class="stat-card favorite-locations">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <h3>{{ favoriteLocations.length }}</h3>
+          <p>Saved Locations</p>
+          <span class="stat-change">{{ getMostUsedLocation() }}</span>
+        </div>
+      </div>
+  
+      <!-- <div class="stat-card total-hours">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+            <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <h3>{{ totalHours }}</h3>
+          <p>Hours Parked</p>
+          <span class="stat-change">Avg: {{ averageHours | number:'1.1-1' }}h per booking</span>
+        </div>
+      </div> -->
+    </div>
+  
+    <!-- Main Content Tabs -->
+    <div class="tab-container">
+      <div class="tab-nav">
+        <button 
+          class="tab-button"
+          [class.active]="activeTab === 'favorites'"
+          (click)="setActiveTab('favorites')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          Saved Locations
+          <span class="tab-count">{{ favoriteLocations.length }}</span>
+        </button>
+  
+        <!-- <button 
+          class="tab-button"
+          [class.active]="activeTab === 'vehicles'"
+          (click)="setActiveTab('vehicles')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" stroke="currentColor" stroke-width="2"/>
+            <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" stroke="currentColor" stroke-width="2"/>
+            <path d="M5 17h-2v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          My Vehicles
+          <span class="tab-count">{{ vehicles.length }}</span>
+        </button> -->
+      </div>
+  
+      <div class="tab-content">     
+        <!-- Favorite Locations Tab -->
+        <div *ngIf="activeTab === 'favorites'" class="favorites-section">
+          <div class="favorites-grid">
+            <div 
+              *ngFor="let location of favoriteLocations; trackBy: trackByLocationId"
+              class="favorite-card">
+              
+              <div class="favorite-header">
+                <h3>{{ location.locationName  }}</h3>
+                <button class="favorite-remove" (click)="removeFavorite(location.id)" title="Remove from favorites">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </button>
+              </div>
+  
+              <p class="favorite-address">{{ location.address }}</p>
+  
+              <div class="favorite-stats">
+                <div class="stat-item">
+                  <span class="stat-value">{{ location.timesBooked }}</span>
+                  <span class="stat-label">Times Booked</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">₹{{ location.totalSpent }}</span>
+                  <span class="stat-label">Total Spent</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">{{ location.distance | number:'1.1-1' }}km</span>
+                  <span class="stat-label">Distance</span>
+                </div>
+              </div>
+  
+              <div class="favorite-actions">
+              </div>
+            </div>
+          </div>
+  
+          <div *ngIf="favoriteLocations.length === 0" class="empty-state">
+            <div class="empty-icon">⭐</div>
+            <h3>No Saved Locations</h3>
+            <p>Save your frequently used parking locations for quick access.</p>
+          </div>
+        </div>
+  
+        <!-- My Vehicles Tab -->
+        <!-- <div *ngIf="activeTab === 'vehicles'" class="vehicles-section">
+          <div class="section-actions">
+            <button class="btn btn-primary" (click)="addVehicle()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 5V19" stroke="currentColor" stroke-width="2"/>
+                <path d="M5 12H19" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              Add Vehicle
+            </button>
+          </div>
+  
+          <div class="vehicles-grid">
+            <div 
+              *ngFor="let vehicle of vehicles; trackBy: trackByVehicleId"
+              class="vehicle-card"
+              [class.default]="vehicle.isDefault">
+              
+              <div class="vehicle-header">
+                <div class="vehicle-type-icon">
+                  <svg *ngIf="vehicle.type === 'car'" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" stroke="currentColor" stroke-width="2"/>
+                    <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" stroke="currentColor" stroke-width="2"/>
+                    <path d="M5 17h-2v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  <svg *ngIf="vehicle.type === 'motorcycle'" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="5" cy="18" r="3" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="19" cy="18" r="3" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 19l-1-6 2-3h4l1 3-2 3" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  <svg *ngIf="vehicle.type === 'suv'" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" stroke="currentColor" stroke-width="2"/>
+                    <path d="M18 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" stroke="currentColor" stroke-width="2"/>
+                    <path d="M4 18h-1v-6l2-4h12l2 4v6h-1" stroke="currentColor" stroke-width="2"/>
+                    <path d="M2 10h20" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div class="vehicle-actions">
+                  <span *ngIf="vehicle.isDefault" class="default-badge">Default</span>
+                  <div class="dropdown">
+                    <button class="action-btn dropdown-trigger" (click)="toggleVehicleMenu(vehicle.id)">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="1" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="12" cy="5" r="1" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="12" cy="19" r="1" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                    </button>
+                    <div class="dropdown-menu" *ngIf="openVehicleMenu === vehicle.id">
+                      <button class="dropdown-item" (click)="editVehicle(vehicle)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2"/>
+                          <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        Edit Vehicle
+                      </button>
+                      <button class="dropdown-item" (click)="setDefaultVehicle(vehicle)" *ngIf="!vehicle.isDefault">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <polyline points="20,6 9,17 4,12" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        Set as Default
+                      </button>
+                      <button class="dropdown-item danger" (click)="deleteVehicle(vehicle)" *ngIf="vehicles.length > 1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M3 6h18" stroke="currentColor" stroke-width="2"/>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        Delete Vehicle
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+  
+              <div class="vehicle-info">
+                <h3>{{ vehicle.number }}</h3>
+                <p class="vehicle-details">{{ vehicle.make }} {{ vehicle.model }} • {{ vehicle.color }}</p>
+                <p class="vehicle-type">{{ getVehicleTypeLabel(vehicle.type) }}</p>
+              </div>
+  
+              <div class="vehicle-stats">
+                <div class="stat-item">
+                  <span class="stat-value">{{ vehicle.totalBookings }}</span>
+                  <span class="stat-label">Bookings</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">{{ vehicle.totalHours }}h</span>
+                  <span class="stat-label">Total Hours</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">₹{{ vehicle.totalSpent }}</span>
+                  <span class="stat-label">Total Spent</span>
+                </div>
+              </div>
+  
+              <div class="vehicle-actions-row">
+                <button class="btn btn-outline btn-sm" (click)="viewVehicleHistory(vehicle)">View History</button>
+                <button class="btn btn-primary btn-sm" (click)="quickBookWithVehicle(vehicle)">Quick Book</button>
+              </div>
+            </div>
+          </div>
+  
+          <div *ngIf="vehicles.length === 0" class="empty-state">
+            <div class="empty-icon">🚗</div>
+            <h3>No Vehicles Added</h3>
+            <p>Add your vehicles to make booking faster and easier.</p>
+            <button class="btn btn-primary" (click)="addVehicle()">Add Your First Vehicle</button>
+          </div>
+        </div> -->
+      </div>
+    </div>
+  </div>
+  
+  <!-- QR Code Modal -->
+  <div class="modal-overlay" *ngIf="showQRModal" (click)="closeQRModal()">
+    <div class="modal-container qr-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Parking Access QR Code</h2>
+        <button class="modal-close" (click)="closeQRModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+  
+      <div class="modal-content" *ngIf="selectedBookingForQR">
+        <div class="qr-code-section">
+          <div class="qr-code-display">
+            <div class="qr-code-placeholder">
+              <div class="qr-pattern">
+                <div class="qr-square"></div>
+                <div class="qr-square"></div>
+                <div class="qr-square"></div>
+                <div class="qr-square"></div>
+                <div class="qr-square"></div>
+                <div class="qr-square"></div>
+                <div class="qr-square"></div>
+                <div class="qr-square"></div>
+                <div class="qr-square"></div>
+              </div>
+              <p class="qr-id">{{ selectedBookingForQR.qrCode }}</p>
+            </div>
+          </div>
+          
+          <div class="qr-instructions">
+            <h3>How to use this QR code:</h3>
+            <ol>
+              <li>Show this QR code at the parking entrance</li>
+              <li>Scan the code at the entry terminal</li>
+              <li>Follow the directions to your assigned slot</li>
+              <li>Use the same QR code when exiting</li>
+            </ol>
+          </div>
+  
+          <div class="booking-qr-details">
+            <div class="detail-row">
+              <span class="detail-label">Location:</span>
+              <span class="detail-value">{{ selectedBookingForQR.locationName }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Vehicle:</span>
+              <span class="detail-value">{{ selectedBookingForQR.vehicleNumber }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Valid Until:</span>
+              <span class="detail-value">{{ selectedBookingForQR.endTime | date:'MMM d, y - h:mm a' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="shareQRCode()">Share QR Code</button>
+        <button type="button" class="btn btn-primary" (click)="closeQRModal()">Done</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Add Vehicle Modal -->
+  <div class="modal-overlay" *ngIf="showAddVehicleModal" (click)="closeAddVehicleModal()">
+    <div class="modal-container vehicle-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingVehicle ? 'Edit Vehicle' : 'Add Vehicle' }}</h2>
+        <button class="modal-close" (click)="closeAddVehicleModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+  
+      <div class="modal-content">
+        <form [formGroup]="vehicleForm" class="vehicle-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="vehicleNumber" class="form-label">Vehicle Number</label>
+              <input 
+                id="vehicleNumber" 
+                type="text" 
+                formControlName="number" 
+                placeholder="MH12AB1234" 
+                class="form-input"
+                style="text-transform: uppercase" />
+              <div class="form-error" *ngIf="vehicleForm.get('number')?.invalid && vehicleForm.get('number')?.touched">
+                Valid vehicle number is required
+              </div>
+            </div>
+  
+            <div class="form-group">
+              <label for="vehicleType" class="form-label">Vehicle Type</label>
+              <select id="vehicleType" formControlName="type" class="form-input">
+                <option value="car">Car</option>
+                <option value="motorcycle">Motorcycle</option>
+                <option value="suv">SUV</option>
+              </select>
+            </div>
+  
+            <div class="form-group">
+              <label for="vehicleMake" class="form-label">Make</label>
+              <input 
+                id="vehicleMake" 
+                type="text" 
+                formControlName="make" 
+                placeholder="Honda" 
+                class="form-input" />
+            </div>
+  
+            <div class="form-group">
+              <label for="vehicleModel" class="form-label">Model</label>
+              <input 
+                id="vehicleModel" 
+                type="text" 
+                formControlName="model" 
+                placeholder="City" 
+                class="form-input" />
+            </div>
+  
+            <div class="form-group">
+              <label for="vehicleColor" class="form-label">Color</label>
+              <select id="vehicleColor" formControlName="color" class="form-input">
+                <option value="White">White</option>
+                <option value="Black">Black</option>
+                <option value="Silver">Silver</option>
+                <option value="Red">Red</option>
+                <option value="Blue">Blue</option>
+                <option value="Gray">Gray</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+  
+            <div class="form-group">
+              <label class="checkbox-item">
+                <input type="checkbox" formControlName="isDefault" class="checkbox-input">
+                <span class="checkbox-label">Set as default vehicle</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+  
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="closeAddVehicleModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="saveVehicle()" [disabled]="!vehicleForm.valid">
+          {{ editingVehicle ? 'Update Vehicle' : 'Add Vehicle' }}
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toast Notification -->
+  <div class="toast-container" *ngIf="showToast">
+    <div class="toast" [ngClass]="toastType">
+      <div class="toast-content">
+        <span class="toast-message">{{ toastMessage }}</span>
+        <button class="toast-close" (click)="hideToast()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,25 @@
+<div class="layout-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <ul class="menu">
+        <li routerLink="/dashboard" routerLinkActive="active">Dashboard</li>
+        <li routerLink="/book-slot" routerLinkActive="active">Book Slot</li>
+        <li routerLink="/my-bookings" routerLinkActive="active">My Bookings</li>
+      </ul>
+    </aside>
+  
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <span>Parking Spot Locator</span>
+        <button pButton label="Logout" icon="pi pi-sign-out" (click)="logout()"></button>
+      </header>
+  
+      <!-- Routed Views -->
+      <section class="router-content">
+        <router-outlet></router-outlet>
+      </section>
+    </div>
+  </div>
+  

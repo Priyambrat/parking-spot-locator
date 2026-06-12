@@ -1,0 +1,273 @@
+<div class="users-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <i class="pi pi-users parking-icon"></i>
+        Users Management
+      </h1>
+      <p>Manage all users and their statuses in the system.</p>
+    </div>
+    <button class="add-btn" (click)="openAddDialog()">
+      <i class="pi pi-plus"></i>
+      Add User
+    </button>
+  </div>
+
+  <!-- Search Section -->
+  <div class="search-section">
+    <div class="search-container">
+      <div class="search-input-wrapper">
+        <i class="pi pi-search search-icon"></i>
+        <input 
+          type="text" 
+          class="search-input" 
+          [(ngModel)]="globalFilter" 
+          (input)="onFilterChange()" 
+          placeholder="Search users by name, email, role, status..."
+        >
+        <button 
+          *ngIf="globalFilter" 
+          class="clear-btn" 
+          (click)="clearFilter()"
+          title="Clear search"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="table-section" *ngIf="!loading && pagedUsers.length > 0">
+    <div class="table-container">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th style="width: 60px;">No.</th>
+            <th style="width: 200px;">User</th>
+            <th>Email</th>
+            <th>Location</th>
+            <th style="width: 100px;">Role</th>
+            <th style="width: 100px;">Status</th>
+            <th style="width: 120px;">Joined</th>
+            <th style="width: 120px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of pagedUsers; let i = index" class="user-row">
+            <td class="row-number">{{ (currentPage * rows) + i + 1 }}</td>
+            <td class="user-cell">
+              <div class="user-info">
+                <div class="user-avatar">
+                  {{ getUserInitials(user.name) }}
+                </div>
+                <div class="user-details">
+                  <div class="user-name">{{ user.name }}</div>
+                  <div class="user-phone">{{ user.phone }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="email-cell">
+              <div class="email-info">
+                <i class="pi pi-envelope email-icon"></i>
+                <span>{{ user.email }}</span>
+              </div>
+            </td>
+            <td class="location-cell">
+              <div class="location-info">
+                <div class="location-city">{{ user.city }}</div>
+                <div class="location-address">{{ user.address }}</div>
+              </div>
+            </td>
+            <td class="role-cell">
+              <span class="role-badge" [ngClass]="'role-' + user.role">
+                {{ getRoleLabel(user.role) }}
+              </span>
+            </td>
+            <td class="status-cell">
+              <span class="status-badge" [ngClass]="'status-' + user.status">
+                {{ user.status }}
+              </span>
+            </td>
+            <td class="joined-cell">
+              <div class="joined-info">
+                <i class="pi pi-calendar joined-icon"></i>
+                <span>{{ formatDate(user.joinedDate) }}</span>
+              </div>
+            </td>
+            <td class="actions-cell">
+              <div class="user-actions">
+                <button class="action-btn view-btn" title="View Details">
+                  <i class="pi pi-eye"></i>
+                </button>
+                <button class="action-btn edit-btn" (click)="openEditDialog(user)" title="Edit User">
+                  <i class="pi pi-pencil"></i>
+                </button>
+                <button class="action-btn delete-btn" (click)="deleteUser(user.id)" title="Delete User">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p>Loading users...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && pagedUsers.length === 0">
+    <div class="empty-icon">
+      <i class="pi pi-users"></i>
+    </div>
+    <h3>No Users Found</h3>
+    <p>{{ globalFilter ? 'No users match your search criteria.' : 'Get started by adding your first user.' }}</p>
+    <button class="add-btn" (click)="openAddDialog()" *ngIf="!globalFilter">
+      <i class="pi pi-plus"></i>
+      Add First User
+    </button>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-section" *ngIf="!loading && filteredUsers.length > rows">
+    <div class="pagination-info">
+      Showing {{ (currentPage * rows) + 1 }} to {{ Math.min((currentPage + 1) * rows, filteredUsers.length) }} of {{ filteredUsers.length }} users
+    </div>
+    <div class="pagination-controls">
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === 0"
+        (click)="goToPage(currentPage - 1)"
+      >
+        <i class="pi pi-chevron-left"></i>
+      </button>
+      <span class="page-info">{{ currentPage + 1 }} of {{ Math.ceil(filteredUsers.length / rows) }}</span>
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage >= Math.ceil(filteredUsers.length / rows) - 1"
+        (click)="goToPage(currentPage + 1)"
+      >
+        <i class="pi pi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Dialog -->
+<div class="modal-overlay" *ngIf="editDialogVisible" (click)="closeEditDialog()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Edit User</h2>
+      <button class="close-btn" (click)="closeEditDialog()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <form [formGroup]="editForm" (ngSubmit)="saveChanges()">
+        <!-- Personal Information -->
+        <div class="form-section">
+          <h4>Personal Information</h4>
+          <div class="form-row">
+            <div class="form-field">
+              <label>First Name *</label>
+              <input type="text" formControlName="firstName" placeholder="Enter first name">
+              <div class="error-message" *ngIf="editForm.get('firstName')?.invalid && editForm.get('firstName')?.touched">
+                First name is required (min 2 characters)
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Last Name *</label>
+              <input type="text" formControlName="lastName" placeholder="Enter last name">
+              <div class="error-message" *ngIf="editForm.get('lastName')?.invalid && editForm.get('lastName')?.touched">
+                Last name is required (min 2 characters)
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Email *</label>
+              <input type="email" formControlName="email" placeholder="Enter email address">
+              <div class="error-message" *ngIf="editForm.get('email')?.invalid && editForm.get('email')?.touched">
+                Valid email is required
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Phone *</label>
+              <input type="tel" formControlName="phone" placeholder="Enter phone number">
+              <div class="error-message" *ngIf="editForm.get('phone')?.invalid && editForm.get('phone')?.touched">
+                Phone number is required
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location Information -->
+        <div class="form-section">
+          <h4>Location Information</h4>
+          <div class="form-row">
+            <div class="form-field">
+              <label>City *</label>
+              <select formControlName="city">
+                <option value="">Select city</option>
+                <option *ngFor="let city of cities" [value]="city.value">{{ city.label }}</option>
+              </select>
+              <div class="error-message" *ngIf="editForm.get('city')?.invalid && editForm.get('city')?.touched">
+                City is required
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Status *</label>
+              <select formControlName="status">
+                <option value="">Select status</option>
+                <option *ngFor="let status of statusOptions" [value]="status.value">{{ status.label }}</option>
+              </select>
+              <div class="error-message" *ngIf="editForm.get('status')?.invalid && editForm.get('status')?.touched">
+                Status is required
+              </div>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Address *</label>
+            <textarea formControlName="address" placeholder="Enter full address" rows="3"></textarea>
+            <div class="error-message" *ngIf="editForm.get('address')?.invalid && editForm.get('address')?.touched">
+              Address is required (min 10 characters)
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeEditDialog()">
+        <i class="pi pi-times"></i>
+        Cancel
+      </button>
+      <button class="save-btn" (click)="saveChanges()" [disabled]="editForm.invalid || editLoading">
+        <i class="pi pi-check" *ngIf="!editLoading"></i>
+        <div class="loading-spinner-small" *ngIf="editLoading"></div>
+        {{ editLoading ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Messages -->
+<div class="toast-container" *ngIf="toastMessage">
+  <div class="toast-message" [ngClass]="'toast-' + toastMessage.type">
+    <i class="pi" [ngClass]="getToastIcon(toastMessage.type)"></i>
+    <div class="toast-content">
+      <div class="toast-title">{{ toastMessage.title }}</div>
+      <div class="toast-text">{{ toastMessage.message }}</div>
+    </div>
+    <button class="toast-close" (click)="hideToast()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+</div>

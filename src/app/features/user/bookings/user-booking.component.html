@@ -1,0 +1,539 @@
+<div class="user-booking-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="booking-icon">📅</span>
+        My Bookings
+      </h1>
+      <p>Track and manage your parking reservations</p>
+    </div>
+   
+  </div>
+
+  <!-- Booking Stats -->
+  <div class="stats-grid">
+    <div class="stat-card current-stat">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 1v6m0 6v6" stroke="currentColor" stroke-width="2"/>
+          <path d="M21 12h-6m-6 0H3" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <h3>{{ getCurrentBookings().length }}</h3>
+        <p>Current Bookings</p>
+        <span class="stat-change">{{ getCurrentStatusText() }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card upcoming-stat">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <h3>{{ getUpcomingBookings().length }}</h3>
+        <p>Upcoming Bookings</p>
+        <span class="stat-change">{{ getUpcomingStatusText() }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card total-stat">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <h3>₹{{ getTotalSpent() | number:'1.0-0' }}</h3>
+        <p>Total Spent</p>
+        <span class="stat-change">This month: ₹{{ getMonthlySpent() | number:'1.0-0' }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card history-stat">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 3v5h5" stroke="currentColor" stroke-width="2"/>
+          <path d="M3 8a9 9 0 0 1 9-9 9 9 0 0 1 9 9 9 9 0 0 1-9 9c-2 0-4-.6-5.6-1.4" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <h3>{{ getPastBookings().length }}</h3>
+        <p>Past Bookings</p>
+        <span class="stat-change">{{ getCompletionRate() }}% completion rate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Tabs -->
+  <div class="tab-container">
+    <div class="tab-nav">
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'current'"
+        (click)="setActiveTab('current')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 1v6m0 6v6" stroke="currentColor" stroke-width="2"/>
+          <path d="M21 12h-6m-6 0H3" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        Current
+        <span class="tab-count">{{ getCurrentBookings().length }}</span>
+      </button>
+      
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'upcoming'"
+        (click)="setActiveTab('upcoming')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        Upcoming
+        <span class="tab-count">{{ getUpcomingBookings().length }}</span>
+      </button>
+
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'past'"
+        (click)="setActiveTab('past')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 3v5h5" stroke="currentColor" stroke-width="2"/>
+          <path d="M3 8a9 9 0 0 1 9-9 9 9 0 0 1 9 9 9 9 0 0 1-9 9c-2 0-4-.6-5.6-1.4" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        Past Bookings
+        <span class="tab-count">{{ getPastBookings().length }}</span>
+      </button>
+    </div>
+
+    <div class="tab-content">
+      <!-- Current Bookings Tab -->
+      <div *ngIf="activeTab === 'current'" class="current-bookings-section">
+        <div class="section-header">
+          <h2>Current Active Bookings</h2>
+          <p>Your currently active parking reservations</p>
+        </div>
+
+        <div class="bookings-list">
+          <div 
+            *ngFor="let booking of getCurrentBookings(); trackBy: trackByBookingId"
+            class="booking-card current-booking">
+            
+            <div class="booking-header">
+              <div class="booking-status">
+                <span class="status-badge status-current">Active</span>
+                <span class="booking-id">#{{ booking.id }}</span>
+              </div>
+              <div class="booking-actions">
+                <button class="action-btn qr-btn" (click)="showQRCode(booking)" title="Show QR Code">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="3" width="5" height="5" stroke="currentColor" stroke-width="2"/>
+                    <rect x="3" y="16" width="5" height="5" stroke="currentColor" stroke-width="2"/>
+                    <rect x="16" y="3" width="5" height="5" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </button>
+                <div class="dropdown">
+                  <button class="action-btn dropdown-trigger" (click)="toggleBookingMenu(booking.id)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="12" cy="12" r="1" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="5" r="1" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="19" r="1" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                  <div class="dropdown-menu" *ngIf="openBookingMenu === booking.id">
+                    <button class="dropdown-item" (click)="extendBooking(booking)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                        <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Extend Time
+                    </button>
+                    <button class="dropdown-item" (click)="getDirections(booking)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="3,11 22,2 13,21 11,13 3,11" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Get Directions
+                    </button>
+                    <button class="dropdown-item danger" (click)="cancelBooking(booking)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                        <line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/>
+                        <line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Cancel Booking
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="booking-location">
+              <h3>{{ booking.locationName }}</h3>
+              <p class="location-address">{{ booking.address }}</p>
+            </div>
+
+            <div class="booking-details">
+              <div class="detail-row">
+                <div class="detail-item">
+                  <span class="detail-icon">🚗</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Vehicle</span>
+                    <span class="detail-value">{{ booking.vehicleNumber }}</span>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-icon">🅿️</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Slot</span>
+                    <span class="detail-value">{{ booking.slotNumber || 'Auto-assigned' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-row">
+                <div class="detail-item">
+                  <span class="detail-icon">⏰</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Duration</span>
+                    <span class="detail-value">{{ booking.duration }}</span>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-icon">💰</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Amount</span>
+                    <span class="detail-value">₹{{ booking.totalAmount }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="booking-timeline">
+              <div class="timeline-item start">
+                <span class="timeline-label">Started</span>
+                <span class="timeline-time">{{ booking.startTime | date:'h:mm a' }}</span>
+              </div>
+              <div class="timeline-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="getBookingProgress(booking)"></div>
+                </div>
+              </div>
+              <div class="timeline-item end">
+                <span class="timeline-label">Ends at</span>
+                <span class="timeline-time">{{ booking.endTime | date:'h:mm a' }}</span>
+              </div>
+            </div>
+
+            <div class="booking-countdown">
+              <span class="countdown-label">Time remaining:</span>
+              <span class="countdown-time">{{ getTimeRemaining(booking) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="getCurrentBookings().length === 0" class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <h3>No Active Bookings</h3>
+          <p>You don't have any currently active parking reservations.</p>
+          <button class="btn btn-primary" (click)="quickBookParking()">Book Parking Now</button>
+        </div>
+      </div>
+
+      <!-- Upcoming Bookings Tab -->
+      <div *ngIf="activeTab === 'upcoming'" class="upcoming-bookings-section">
+        <div class="section-header">
+          <h2>Upcoming Reservations</h2>
+          <p>Your scheduled parking bookings</p>
+        </div>
+
+        <div class="bookings-list">
+          <div 
+            *ngFor="let booking of getUpcomingBookings(); trackBy: trackByBookingId"
+            class="booking-card upcoming-booking">
+            
+            <div class="booking-header">
+              <div class="booking-status">
+                <span class="status-badge status-upcoming">Upcoming</span>
+                <span class="booking-id">#{{ booking.id }}</span>
+              </div>
+              <div class="booking-actions">
+                <div class="dropdown">
+                  <button class="action-btn dropdown-trigger" (click)="toggleBookingMenu(booking.id)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="12" cy="12" r="1" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="5" r="1" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="19" r="1" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                  <div class="dropdown-menu" *ngIf="openBookingMenu === booking.id">
+                    <button class="dropdown-item" (click)="modifyBooking(booking)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2"/>
+                        <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Modify Booking
+                    </button>
+                    <button class="dropdown-item" (click)="getDirections(booking)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="3,11 22,2 13,21 11,13 3,11" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Get Directions
+                    </button>
+                    <button class="dropdown-item danger" (click)="cancelBooking(booking)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                        <line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/>
+                        <line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Cancel Booking
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="booking-location">
+              <h3>{{ booking.locationName }}</h3>
+              <p class="location-address">{{ booking.address }}</p>
+            </div>
+
+            <div class="booking-details">
+              <div class="detail-row">
+                <div class="detail-item">
+                  <span class="detail-icon">🚗</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Vehicle</span>
+                    <span class="detail-value">{{ booking.vehicleNumber }}</span>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-icon">📅</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Date</span>
+                    <span class="detail-value">{{ booking.startTime | date:'MMM d, y' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-row">
+                <div class="detail-item">
+                  <span class="detail-icon">⏰</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Time</span>
+                    <span class="detail-value">{{ booking.startTime | date:'h:mm a' }} - {{ booking.endTime | date:'h:mm a' }}</span>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-icon">💰</span>
+                  <div class="detail-content">
+                    <span class="detail-label">Amount</span>
+                    <span class="detail-value">₹{{ booking.totalAmount }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="booking-reminder">
+              <span class="reminder-label">Starts in:</span>
+              <span class="reminder-time">{{ getTimeUntilStart(booking) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="getUpcomingBookings().length === 0" class="empty-state">
+          <div class="empty-icon">📅</div>
+          <h3>No Upcoming Bookings</h3>
+          <p>You don't have any scheduled parking reservations.</p>
+        </div>
+      </div>
+
+      <!-- Past Bookings Tab -->
+      <div *ngIf="activeTab === 'past'" class="past-bookings-section">
+        <div class="section-header">
+          <h2>Booking History</h2>
+          <p>Your completed and cancelled parking reservations</p>
+        </div>
+
+        <div class="filter-bar">
+          <select [(ngModel)]="historyFilter" (change)="applyHistoryFilter()" class="filter-select">
+            <option value="all">All History</option>
+            <option value="completed">Completed Only</option>
+            <option value="cancelled">Cancelled Only</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+          </select>
+        </div>
+
+        <div class="bookings-list">
+          <div 
+            *ngFor="let booking of getFilteredPastBookings(); trackBy: trackByBookingId"
+            class="booking-card past-booking">
+            
+            <div class="booking-header">
+              <div class="booking-status">
+                <span class="status-badge" [ngClass]="'status-' + booking.status">
+                  {{ booking.status | titlecase }}
+                </span>
+                <span class="booking-id">#{{ booking.id }}</span>
+              </div>
+              <div class="booking-actions">
+                <div class="dropdown">
+                  <button class="action-btn dropdown-trigger" (click)="toggleBookingMenu(booking.id)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="12" cy="12" r="1" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="5" r="1" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="19" r="1" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                  <div class="dropdown-menu" *ngIf="openBookingMenu === booking.id">
+                    <button class="dropdown-item" (click)="downloadReceipt(booking)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"/>
+                        <polyline points="7,10 12,15 17,10" stroke="currentColor" stroke-width="2"/>
+                        <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Download Receipt
+                    </button>
+                    <button class="dropdown-item" (click)="bookAgain(booking)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1 4v6h6" stroke="currentColor" stroke-width="2"/>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Book Again
+                    </button>
+                    <button class="dropdown-item" (click)="rateExperience(booking)" *ngIf="booking.status === 'completed'">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2" stroke="currentColor" stroke-width="2"/>
+                      </svg>
+                      Rate Experience
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="booking-location">
+              <h3>{{ booking.locationName }}</h3>
+              <p class="location-address">{{ booking.address }}</p>
+            </div>
+
+            <div class="booking-summary">
+              <div class="summary-row">
+                <div class="summary-item">
+                  <span class="summary-icon">📅</span>
+                  <span class="summary-text">{{ booking.startTime | date:'MMM d, y' }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-icon">⏰</span>
+                  <span class="summary-text">{{ booking.startTime | date:'h:mm a' }} - {{ booking.endTime | date:'h:mm a' }}</span>
+                </div>
+              </div>
+              <div class="summary-row">
+                <div class="summary-item">
+                  <span class="summary-icon">🚗</span>
+                  <span class="summary-text">{{ booking.vehicleNumber }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-icon">💰</span>
+                  <span class="summary-text">₹{{ booking.totalAmount }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="getFilteredPastBookings().length === 0" class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No Past Bookings</h3>
+          <p>Your completed and cancelled bookings will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal-overlay" *ngIf="showQRModal" (click)="closeQRModal()">
+  <div class="modal-container qr-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Parking Access QR Code</h2>
+      <button class="modal-close" (click)="closeQRModal()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+          <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-content" *ngIf="selectedBookingForQR">
+      <div class="qr-code-section">
+        <div class="qr-code-display">
+          <div class="qr-code-placeholder">
+            <div class="qr-pattern">
+              <div class="qr-square"></div>
+              <div class="qr-square"></div>
+              <div class="qr-square"></div>
+              <div class="qr-square"></div>
+              <div class="qr-square"></div>
+              <div class="qr-square"></div>
+              <div class="qr-square"></div>
+              <div class="qr-square"></div>
+              <div class="qr-square"></div>
+            </div>
+            <p class="qr-id">{{ selectedBookingForQR.qrCode }}</p>
+          </div>
+        </div>
+        
+        <div class="qr-instructions">
+          <h3>How to use this QR code:</h3>
+          <ol>
+            <li>Show this QR code at the parking entrance</li>
+            <li>Scan the code at the entry terminal</li>
+            <li>Follow the directions to your assigned slot</li>
+            <li>Use the same QR code when exiting</li>
+          </ol>
+        </div>
+
+        <div class="booking-qr-details">
+          <div class="detail-row">
+            <span class="detail-label">Location:</span>
+            <span class="detail-value">{{ selectedBookingForQR.locationName }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Vehicle:</span>
+            <span class="detail-value">{{ selectedBookingForQR.vehicleNumber }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Valid Until:</span>
+            <span class="detail-value">{{ selectedBookingForQR.endTime | date:'MMM d, y - h:mm a' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" (click)="shareQRCode()">Share QR Code</button>
+      <button type="button" class="btn btn-primary" (click)="closeQRModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-container" *ngIf="showToast">
+  <div class="toast" [ngClass]="toastType">
+    <div class="toast-content">
+      <span class="toast-message">{{ toastMessage }}</span>
+      <button class="toast-close" (click)="hideToast()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+          <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>

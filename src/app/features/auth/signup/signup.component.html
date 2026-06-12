@@ -1,0 +1,143 @@
+<div class="auth-container">
+  <div class="auth-background">
+    <div class="auth-overlay"></div>
+  </div>
+  
+  <div class="auth-content">
+    <div class="auth-logo">
+      <i class="pi pi-car" style="font-size: 3rem; color: #3B82F6;"></i>
+      <h1>Parking Spot Locator</h1>
+    </div>
+
+    <p-card class="auth-card" [style]="{'box-shadow': '0 10px 30px rgba(0,0,0,0.1)'}">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <h2>Create Account</h2>
+          <p>Join us to find the best parking spots</p>
+        </div>
+      </ng-template>
+
+      <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+        <div class="p-fluid">
+          <div class="field">
+            <label for="name" class="form-label">Full Name</label>
+            <span class="p-input-icon-left">
+              <i class="pi pi-user"></i>
+              <input 
+                id="name" 
+                type="text" 
+                pInputText 
+                formControlName="name" 
+                placeholder="Enter your full name"
+                [class.ng-invalid]="name?.invalid && name?.touched"
+              />
+            </span>
+            <small 
+              *ngIf="name?.invalid && name?.touched" 
+              class="p-error"
+            >
+              <span *ngIf="name?.errors?.['required']">Name is required</span>
+              <span *ngIf="name?.errors?.['minlength']">Name must be at least 2 characters</span>
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="email" class="form-label">Email Address</label>
+            <span class="p-input-icon-left">
+              <i class="pi pi-envelope"></i>
+              <input 
+                id="email" 
+                type="email" 
+                pInputText 
+                formControlName="email" 
+                placeholder="Enter your email"
+                [class.ng-invalid]="email?.invalid && email?.touched"
+              />
+            </span>
+            <small 
+              *ngIf="email?.invalid && email?.touched" 
+              class="p-error"
+            >
+              <span *ngIf="email?.errors?.['required']">Email is required</span>
+              <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="password" class="form-label">Password</label>
+            <p-password 
+              id="password" 
+              formControlName="password" 
+              [feedback]="true" 
+              toggleMask
+              placeholder="Enter your password"
+              [class.ng-invalid]="password?.invalid && password?.touched"
+            ></p-password>
+            <small 
+              *ngIf="password?.invalid && password?.touched" 
+              class="p-error"
+            >
+              <span *ngIf="password?.errors?.['required']">Password is required</span>
+              <span *ngIf="password?.errors?.['minlength']">Password must be at least 6 characters</span>
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
+            <p-password 
+              id="confirmPassword" 
+              formControlName="confirmPassword" 
+              [feedback]="false" 
+              toggleMask
+              placeholder="Confirm your password"
+              [class.ng-invalid]="confirmPassword?.invalid && confirmPassword?.touched"
+            ></p-password>
+            <small 
+              *ngIf="confirmPassword?.invalid && confirmPassword?.touched" 
+              class="p-error"
+            >
+              <span *ngIf="confirmPassword?.errors?.['required']">Please confirm your password</span>
+              <span *ngIf="confirmPassword?.errors?.['passwordMismatch']">Passwords do not match</span>
+            </small>
+          </div>
+
+          <div class="field">
+            <button 
+              type="submit" 
+              pButton 
+              label="Create Account" 
+              class="p-button-primary w-full" 
+              [disabled]="signupForm.invalid || isLoading"
+              [loading]="isLoading"
+            ></button>
+          </div>
+
+          <!-- Test data button for development -->
+          <div class="field">
+            <button 
+              type="button" 
+              pButton 
+              label="Fill Test Data" 
+              class="p-button-outlined p-button-secondary w-full" 
+              (click)="fillTestData()"
+              styleClass="text-sm"
+            ></button>
+          </div>
+        </div>
+      </form>
+
+      <div class="auth-links">
+        <p class="text-center">
+          Already have an account? 
+          <a routerLink="/auth/login" class="link-primary">Sign in here</a>
+        </p>
+        <p class="text-center mt-2">
+          Are you a parking owner? 
+          <a routerLink="/auth/parking-owner-register" class="link-primary">Register your facility</a>
+        </p>
+      </div>
+    </p-card>
+  </div>
+</div>
+
+<p-toast></p-toast>

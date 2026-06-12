@@ -1,0 +1,130 @@
+<div class="booking-container">
+  <div class="header">
+    <h1>Booking Management</h1>
+    <p>Manage and track all parking space bookings</p>
+  </div>
+
+  <div class="tab-container">
+    <div class="tab-nav">
+      <button 
+        *ngFor="let tab of tabs" 
+        class="tab-button"
+        [class.active]="activeTab === tab.value"
+        (click)="setActiveTab(tab.value)">
+        {{ tab.label }}
+        <span class="tab-count">{{ getBookingsByStatus(tab.value).length }}</span>
+      </button>
+    </div>
+
+    <div class="tab-content">
+      <div class="table-container">
+        <table class="booking-table">
+          <thead>
+            <tr>
+              <th class="expand-col"></th>
+              <th>User</th>
+              <th>Space</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let booking of getCurrentBookings(); trackBy: trackByBookingId">
+              <tr class="booking-row" [class.expanded]="expandedRows[booking.id]">
+                <td class="expand-col">
+                  <button 
+                    class="expand-btn"
+                    (click)="toggleExpand(booking.id)"
+                    [class.expanded]="expandedRows[booking.id]">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </td>
+                <td class="user-cell">
+                  <div class="user-info">
+                    <div class="user-avatar">{{ getInitials(booking.user.name) }}</div>
+                    <div class="user-details">
+                      <div class="user-name">{{ booking.user.name }}</div>
+                      <div class="user-email">{{ booking.user.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="space-cell">
+                  <span class="space-badge">{{ booking.space }}</span>
+                </td>
+                <td class="time-cell">
+                  <div class="date-time">
+                    <div class="date">{{ booking.start | date:'MMM d, y' }}</div>
+                    <div class="time">{{ booking.start | date:'h:mm a' }}</div>
+                  </div>
+                </td>
+                <td class="time-cell">
+                  <div class="date-time">
+                    <div class="date">{{ booking.end | date:'MMM d, y' }}</div>
+                    <div class="time">{{ booking.end | date:'h:mm a' }}</div>
+                  </div>
+                </td>
+                <td class="price-cell">₹{{ booking.price | number:'1.0-0' }}</td>
+                <td class="status-cell">
+                  <span class="status-badge" [ngClass]="'status-' + booking.status">
+                    {{ booking.status | titlecase }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <div class="action-buttons">
+                    <button class="btn btn-sm btn-outline" (click)="editBooking(booking)">Edit</button>
+                    <button class="btn btn-sm btn-danger" (click)="cancelBooking(booking)">Cancel</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="expanded-row" *ngIf="expandedRows[booking.id]">
+                <td colspan="8">
+                  <div class="expanded-details">
+                    <div class="detail-grid">
+                      <div class="detail-item">
+                        <label>Vehicle Information</label>
+                        <span>{{ booking.vehicle }}</span>
+                      </div>
+                      <div class="detail-item">
+                        <label>Payment Status</label>
+                        <span class="payment-status" [ngClass]="booking.paymentStatus.toLowerCase()">
+                          {{ booking.paymentStatus }}
+                        </span>
+                      </div>
+                      <div class="detail-item">
+                        <label>Phone Number</label>
+                        <span>{{ booking.user.phone }}</span>
+                      </div>
+                      <div class="detail-item">
+                        <label>Booking ID</label>
+                        <span>#{{ booking.id.toString().padStart(6, '0') }}</span>
+                      </div>
+                      <div class="detail-item">
+                        <label>Duration</label>
+                        <span>{{ calculateDuration(booking.start, booking.end) }}</span>
+                      </div>
+                      <div class="detail-item">
+                        <label>Created</label>
+                        <span>{{ booking.start | date:'MMM d, y - h:mm a' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+        
+        <div *ngIf="getCurrentBookings().length === 0" class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No {{ activeTab }} bookings</h3>
+          <p>There are no {{ activeTab }} bookings to display.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

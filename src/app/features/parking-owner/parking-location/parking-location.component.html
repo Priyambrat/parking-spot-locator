@@ -1,0 +1,296 @@
+<!-- parking-location/parking-location.component.html -->
+<div class="parking-locations-container">
+    <div class="header">
+      <div class="header-content">
+        <h1>
+          <span class="location-icon">📍</span>
+          Parking Locations
+        </h1>
+        <p>Manage and monitor all parking location details</p>
+      </div>
+      <button class="add-btn" (click)="showCreateForm()" [disabled]="isLoading">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Add Location
+      </button>
+    </div>
+  
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading locations...</p>
+      </div>
+    </div>
+  
+    <!-- Locations Table -->
+    <div *ngIf="!isLoading && !showForm" class="table-container">
+      <div *ngIf="locations.length === 0" class="empty-state">
+        <div class="empty-icon">📍</div>
+        <h3>No parking locations</h3>
+        <p>Add your first parking location to get started.</p>
+        <button class="add-btn" (click)="showCreateForm()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Add Location
+        </button>
+      </div>
+  
+      <div *ngIf="locations.length > 0" class="locations-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Location Name</th>
+              <th>Address</th>
+              <th>City/State</th>
+              <th>Operating Hours</th>
+              <th>Spaces</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let location of locations; trackBy: trackByLocationId" class="location-row">
+              <td>
+                <div class="location-name">
+                  <div class="name">{{ location.name }}</div>
+                  <div class="description" *ngIf="location.description">{{ location.description }}</div>
+                </div>
+              </td>
+              <td>
+                <div class="address-info">
+                  <div class="address">{{ location.address }}</div>
+                  <div class="zip" *ngIf="location.zipCode">{{ location.zipCode }}</div>
+                </div>
+              </td>
+              <td>
+                <div class="city-state" *ngIf="location.city || location.state">
+                  {{ location.city }}<span *ngIf="location.city && location.state">, </span>{{ location.state }}
+                </div>
+                <div class="country" *ngIf="location.country">{{ location.country }}</div>
+              </td>
+              <td>
+                <div class="operating-hours" *ngIf="location.openingTime && location.closingTime">
+                  <div class="hours">{{ location.openingTime }} - {{ location.closingTime }}</div>
+                  <div class="days">{{ formatOperatingDays(location.operatingDays) }}</div>
+                </div>
+                <div *ngIf="!location.openingTime || !location.closingTime" class="no-hours">24/7</div>
+              </td>
+              <td>
+                <div class="spaces-stats">
+                  <div class="total-spaces">{{ location.totalSpaces }} Total</div>
+                  <div class="space-breakdown">
+                    <span class="available">{{ location.availableSpaces }} Available</span>
+                    <span class="occupied" *ngIf="location.occupiedSpaces > 0">{{ location.occupiedSpaces }} Occupied</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge" [class]="'status-' + location.status">
+                  {{ capitalizeFirst(location.status) }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="action-btn edit-btn" (click)="editLocation(location)" title="Edit Location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="action-btn toggle-btn" (click)="toggleLocationStatus(location)" title="Toggle Status">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="action-btn delete-btn" (click)="deleteLocation(location)" title="Delete Location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M3 6h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  
+    <!-- Location Form Modal -->
+    <div class="modal-overlay" *ngIf="showForm" (click)="cancelForm()">
+      <div class="modal-container" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ editingLocation ? 'Edit Location' : 'Add New Location' }}</h2>
+          <button class="modal-close" (click)="cancelForm()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+              <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </button>
+        </div>
+  
+        <form [formGroup]="locationForm" (ngSubmit)="onSubmit()">
+          <div class="modal-content">
+            <div class="form-grid">
+              <!-- Basic Information -->
+              <div class="form-group">
+                <label for="name" class="form-label">Location Name <span style="color: #dc2626;">*</span></label>
+                <input 
+                  type="text" 
+                  id="name" 
+                  formControlName="name"
+                  [class.error]="isFieldInvalid('name')"
+                  placeholder="Enter location name"
+                  class="form-input">
+                <div class="form-error" *ngIf="isFieldInvalid('name')">
+                  {{ getFieldError('name') }}
+                </div>
+              </div>
+  
+              <div class="form-group">
+                <label for="city" class="form-label">City</label>
+                <input 
+                  type="text" 
+                  id="city" 
+                  formControlName="city" 
+                  placeholder="Enter city"
+                  class="form-input">
+              </div>
+  
+              <div class="form-group full-width">
+                <label for="address" class="form-label">Address <span style="color: #dc2626;">*</span></label>
+                <textarea 
+                  id="address" 
+                  formControlName="address"
+                  [class.error]="isFieldInvalid('address')"
+                  placeholder="Enter full address"
+                  rows="3"
+                  class="form-input"></textarea>
+                <div class="form-error" *ngIf="isFieldInvalid('address')">
+                  {{ getFieldError('address') }}
+                </div>
+              </div>
+  
+              <div class="form-group">
+                <label for="state" class="form-label">State</label>
+                <input 
+                  type="text" 
+                  id="state" 
+                  formControlName="state" 
+                  placeholder="Enter state"
+                  class="form-input">
+              </div>
+  
+              <div class="form-group">
+                <label for="zipCode" class="form-label">Zip Code</label>
+                <input 
+                  type="text" 
+                  id="zipCode" 
+                  formControlName="zipCode" 
+                  placeholder="Enter zip code"
+                  class="form-input">
+              </div>
+  
+              <div class="form-group">
+                <label for="country" class="form-label">Country</label>
+                <input 
+                  type="text" 
+                  id="country" 
+                  formControlName="country" 
+                  placeholder="Enter country"
+                  class="form-input">
+              </div>
+  
+              <div class="form-group">
+                <label for="latitude" class="form-label">Latitude</label>
+                <input 
+                  type="number" 
+                  id="latitude" 
+                  formControlName="latitude"
+                  step="0.000001"
+                  [class.error]="isFieldInvalid('latitude')"
+                  placeholder="e.g., 22.3072"
+                  class="form-input">
+                <div class="form-error" *ngIf="isFieldInvalid('latitude')">
+                  {{ getFieldError('latitude') }}
+                </div>
+              </div>
+  
+              <div class="form-group">
+                <label for="longitude" class="form-label">Longitude</label>
+                <input 
+                  type="number" 
+                  id="longitude" 
+                  formControlName="longitude"
+                  step="0.000001"
+                  [class.error]="isFieldInvalid('longitude')"
+                  placeholder="e.g., 73.1812"
+                  class="form-input">
+                <div class="form-error" *ngIf="isFieldInvalid('longitude')">
+                  {{ getFieldError('longitude') }}
+                </div>
+              </div>
+  
+              <div class="form-group full-width">
+                <label for="description" class="form-label">Description</label>
+                <textarea 
+                  id="description" 
+                  formControlName="description"
+                  placeholder="Brief description of the location"
+                  rows="3"
+                  class="form-input"></textarea>
+              </div>
+  
+              <div class="form-group">
+                <label for="openingTime" class="form-label">Opening Time</label>
+                <input 
+                  type="time" 
+                  id="openingTime" 
+                  formControlName="openingTime"
+                  class="form-input">
+              </div>
+  
+              <div class="form-group">
+                <label for="closingTime" class="form-label">Closing Time</label>
+                <input 
+                  type="time" 
+                  id="closingTime" 
+                  formControlName="closingTime"
+                  class="form-input">
+              </div>
+  
+              <div class="form-group full-width">
+                <label class="form-label">Operating Days</label>
+                <div class="days-selector">
+                  <button
+                    *ngFor="let day of daysOfWeek"
+                    type="button"
+                    class="day-btn"
+                    [class.selected]="isDaySelected(day)"
+                    (click)="onDayToggle(day)">
+                    {{ day.substring(0, 3) }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+  
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" (click)="cancelForm()">Cancel</button>
+            <button 
+              type="submit" 
+              class="btn btn-primary"
+              [disabled]="locationForm.invalid || isLoading">
+              {{ editingLocation ? 'Update Location' : 'Add Location' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

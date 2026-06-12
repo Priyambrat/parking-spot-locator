@@ -1,0 +1,44 @@
+.layout-wrapper {
+    display: flex;
+    height: 100vh;
+  
+    .sidebar {
+      width: 220px;
+      background: #343a40;
+      color: white;
+      padding: 1rem;
+      ul.menu {
+        list-style: none;
+        padding: 0;
+        li {
+          padding: 10px;
+          cursor: pointer;
+          &:hover, &.active {
+            background-color: #495057;
+          }
+        }
+      }
+    }
+  
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+  
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+      }
+  
+      .router-content {
+        flex-grow: 1;
+        padding: 1rem;
+        overflow-y: auto;
+      }
+    }
+  }
+  
